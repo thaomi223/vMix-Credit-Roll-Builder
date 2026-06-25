@@ -1,0 +1,4721 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="description"
+    content="Chương trình tạo bảng chạy chữ Credit Roll chuyên nghiệp cho vMix và OBS Studio. Xuất file HTML hiệu năng cao, hỗ trợ chạy tăng tốc GPU, chia hai cột và tài trợ nhóm.">
+  <title>vMix Credit Roll Builder Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080e1a;
+      --surface: #0d1929;
+      --card: #111f35;
+      --inner: #0a1525;
+      --accent: #00e5a0;
+      --accent2: #00c98a;
+      --accent-dim: #003d2a;
+      --blue: #4d9fff;
+      --blue-dim: #0a2a50;
+      --danger: #ff4757;
+      --danger-dim: #3d0a12;
+      --warning: #ffb347;
+      --text: #e4ecf8;
+      --text-muted: #6b84a8;
+      --text-dim: #3a5070;
+      --border: #1a2e4a;
+      --border-hi: #2a4a70;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 5px;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Plus Jakarta Sans', sans-serif;
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      padding: 24px 20px 40px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 229, 160, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ── */
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+      padding: 20px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--blue), transparent);
+    }
+
+    .app-logo {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-dim);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 229, 160, 0.3);
+    }
+
+    .app-logo svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .app-header-text h1 {
+      font-size: clamp(17px, 2.5vw, 24px);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .app-header-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    .header-badge {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 160, 0.25);
+    }
+
+    .badge-blue {
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(77, 159, 255, 0.25);
+    }
+
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    #langSelect {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 24px 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      letter-spacing: 0.3px;
+      background: var(--inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b84a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      height: 28px;
+      line-height: 1;
+      outline: none;
+      transition: all var(--transition);
+      text-transform: uppercase;
+      margin-left: 8px;
+    }
+
+    #langSelect:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    #langSelect:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.1);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.4
+      }
+    }
+
+    /* ── LAYOUT GRID ── */
+    .layout-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .layout-cols.cols3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .layout-cols.cols4 {
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+
+    .layout-cols.cols5 {
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    }
+
+    @media(max-width:1000px) {
+      .layout-cols.cols5 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    @media(max-width:900px) {
+      .layout-cols.cols4 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:640px) {
+
+      .layout-cols,
+      .layout-cols.cols3,
+      .layout-cols.cols4,
+      .layout-cols.cols5 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── SECTION ── */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      transition: border-color var(--transition);
+    }
+
+    .section:hover {
+      border-color: var(--border-hi);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+    }
+
+    .section-title-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-dim);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title-icon svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+    }
+
+    /* ── CONTROLS ── */
+    label.ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-family: var(--mono);
+    }
+
+    input[type=text],
+    input[type=number],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type=text]:focus,
+    input[type=number]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.1);
+    }
+
+    input[type=text]:hover,
+    input[type=number]:hover,
+    textarea:hover,
+    select:hover {
+      border-color: var(--border-hi);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b84a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+
+    input[type=color] {
+      width: 36px;
+      height: 32px;
+      padding: 2px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-row input[type=text] {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-xs);
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97) translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent2);
+      color: #001a10;
+    }
+
+    .btn-danger {
+      background: var(--danger-dim);
+      color: var(--danger);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 160, 0.35);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-dim);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #00e5a0, #00b87a);
+      color: #001a10;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 16px 24px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 24px rgba(0, 229, 160, 0.25);
+    }
+
+    .btn-export:hover {
+      box-shadow: 0 6px 32px rgba(0, 229, 160, 0.4);
+    }
+
+    /* ── ITEM ROW ── */
+    .item-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .item-row input[data-field="job"] {
+      flex: 2;
+    }
+
+    .item-row input[data-field="name"] {
+      flex: 2;
+    }
+
+    /* PATCH: hide spacing inputs */
+    .item-row input[data-field="space"],
+    .tier-header .tier-space,
+    .row-label .lbl-space {
+      display: none !important;
+    }
+
+    .item-row .btn-danger {
+      flex-shrink: 0;
+      padding: 8px 12px;
+    }
+
+    .btn-row-move {
+      flex-shrink: 0;
+      padding: 8px 10px;
+      font-size: 10px;
+      border-color: rgba(0, 229, 160, 0.2);
+    }
+
+    .row-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .row-label span {
+      flex: 2;
+    }
+
+    .row-label .lbl-space {
+      flex: 0 0 80px;
+      text-align: center;
+    }
+
+    .row-label .lbl-del {
+      flex: 0 0 44px;
+    }
+
+    /* ── TIER BLOCK ── */
+    .tier-block {
+      background: var(--inner);
+      border: 1px solid rgba(0, 229, 160, 0.2);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color var(--transition);
+    }
+
+    .tier-block:hover {
+      border-color: rgba(0, 229, 160, 0.4);
+    }
+
+    .tier-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tier-header input.tier-title {
+      flex: 2;
+    }
+
+    .tier-header input.tier-space {
+      flex: 0 0 90px;
+      text-align: center;
+      border-color: rgba(0, 229, 160, 0.2);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .logo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      min-height: 40px;
+      padding: 4px;
+    }
+
+    .logo-item {
+      position: relative;
+      background: #fff;
+      border-radius: 7px;
+      padding: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo-item img {
+      max-height: 90px;
+      max-width: 150px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .logo-item .remove-logo {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition);
+    }
+
+    .logo-item .remove-logo:hover {
+      transform: scale(1.2);
+    }
+
+    /* ── FONT PREVIEW ── */
+    #fontPreview {
+      margin-top: 16px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    #fontPreview::before {
+      content: 'PREVIEW';
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* ── PREVIEW OVERLAY ── */
+    #previewOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #closePreviewBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100001;
+      background: rgba(255, 71, 87, 0.9);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid rgba(255, 71, 87, 0.5);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    #closePreviewBtn:hover {
+      background: var(--danger);
+    }
+
+    /* ── INLINE ACTION BAR ── */
+    .inline-action-bar {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99998;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      font-family: var(--mono);
+      letter-spacing: 0.2px;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-family: var(--mono);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    /* ── FILE INPUT ── */
+    input[type=file] {
+      padding: 8px 12px;
+      background: var(--inner);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-xs);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+      transition: border-color var(--transition);
+    }
+
+    input[type=file]:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hi);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    /* ── OPTGROUP ── */
+    optgroup {
+      background: var(--inner);
+      color: var(--text-muted);
+    }
+
+    option {
+      background: var(--inner);
+      color: var(--text);
+    }
+
+    #obfuscateDropzone:hover {
+      border-color: var(--accent) !important;
+      background: rgba(0, 229, 160, 0.02);
+    }
+
+    /* ── HELP MODAL ── */
+    #helpModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 14, 26, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 300000;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 40px;
+      overflow-y: auto;
+    }
+
+    #helpModal.open {
+      display: flex;
+    }
+
+    .hm-box {
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 860px;
+      padding: 32px 32px 28px;
+      position: relative;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 229, 160, 0.08);
+    }
+
+    .hm-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, transparent, #00e5a0, #4d9fff, #9b59b6, transparent);
+    }
+
+    .hm-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hm-logo {
+      width: 52px;
+      height: 52px;
+      background: var(--accent-dim);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 229, 160, 0.3);
+      flex-shrink: 0;
+      font-size: 24px;
+    }
+
+    .hm-header-text h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .hm-header-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    .hm-close {
+      margin-left: auto;
+      background: var(--danger-dim);
+      color: var(--danger);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      border-radius: var(--radius-xs);
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--sans);
+    }
+
+    .hm-close:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .hm-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .hm-tab {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      letter-spacing: 0.3px;
+    }
+
+    .hm-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hm-tab.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(0, 229, 160, 0.4);
+    }
+
+    .hm-panel {
+      display: none;
+    }
+
+    .hm-panel.active {
+      display: block;
+    }
+
+    .hm-section {
+      margin-bottom: 22px;
+    }
+
+    .hm-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-family: var(--mono);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hm-section-title::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .hm-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 10px;
+    }
+
+    .hm-text strong {
+      color: var(--text);
+    }
+
+    .hm-text code {
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .hm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media(max-width:600px) {
+      .hm-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hm-card {
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .hm-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .hm-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .hm-kbd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .hm-kbd-table th {
+      background: var(--inner);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hm-kbd-table td {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(26, 46, 74, 0.5);
+      vertical-align: middle;
+    }
+
+    .hm-kbd-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hm-kbd-table tr:hover td {
+      background: rgba(0, 229, 160, 0.03);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--inner);
+      border: 1px solid var(--border-hi);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 0 var(--border);
+      min-width: 32px;
+    }
+
+    .hm-step {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+
+    .hm-step-num {
+      width: 26px;
+      height: 26px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(0, 229, 160, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--mono);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .hm-step-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .hm-step-body strong {
+      color: var(--text);
+    }
+
+    .hm-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hm-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .hm-tag-green {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 160, 0.25);
+    }
+
+    .hm-tag-blue {
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(77, 159, 255, 0.25);
+    }
+
+    .hm-tag-warn {
+      background: rgba(255, 179, 71, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(255, 179, 71, 0.25);
+    }
+
+    .hm-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    .btn-help {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      letter-spacing: 0.3px;
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(77, 159, 255, 0.3);
+      cursor: pointer;
+      transition: all var(--transition);
+      height: 28px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-help:hover {
+      background: var(--blue);
+      color: #000;
+      border-color: var(--blue);
+    }
+
+
+    /* ── VIDEO EXPORT MODAL ── */
+    #videoExportModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 14, 26, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 200000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #videoExportModal.open {
+      display: flex;
+    }
+
+    .vem-box {
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      padding: 28px 28px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 229, 160, 0.08);
+    }
+
+    .vem-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00e5a0, #4d9fff, transparent);
+    }
+
+    .vem-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .vem-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-bottom: 22px;
+    }
+
+    .vem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .vem-info {
+      background: rgba(0, 229, 160, 0.05);
+      border: 1px solid rgba(0, 229, 160, 0.18);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .vem-info strong {
+      color: var(--accent);
+    }
+
+    .vem-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .vem-progress-wrap.active {
+      display: flex;
+    }
+
+    .vem-progress-bar-outer {
+      width: 100%;
+      height: 8px;
+      background: var(--inner);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .vem-progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00e5a0, #4d9fff);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .vem-status-text {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .vem-status-text.success {
+      color: var(--accent);
+    }
+
+    .vem-status-text.error {
+      color: var(--danger);
+    }
+
+    .vem-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-video-export {
+      background: linear-gradient(135deg, #00e5a0, #00b87a);
+      color: #001a10;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 14px 22px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 20px rgba(0, 229, 160, 0.3);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-video-export:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(0, 229, 160, 0.45);
+    }
+
+    .btn-video-export:active {
+      transform: scale(0.97);
+    }
+
+    .vem-warning {
+      background: rgba(255, 179, 71, 0.08);
+      border: 1px solid rgba(255, 179, 71, 0.25);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--warning);
+      font-family: var(--mono);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="app-header">
+      <div class="app-logo">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="5" width="20" height="2.5" rx="1.25" fill="#00e5a0" />
+          <rect x="3" y="10" width="14" height="2.5" rx="1.25" fill="#00e5a0" opacity=".65" />
+          <rect x="3" y="15" width="17" height="2.5" rx="1.25" fill="#00e5a0" opacity=".4" />
+          <circle cx="20" cy="19" r="4" stroke="#ff4757" stroke-width="1.8" fill="none" />
+          <path d="M23 22l2.5 2.5" stroke="#ff4757" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="app-header-text">
+        <h1 data-translate="appTitle">vMix Credit Roll Builder</h1>
+        <p data-translate="appSubtitle">Broadcast Scroll Generator VietKA.TV</p>
+      </div>
+      <div class="header-badge">
+        <span class="badge badge-green"><span class="badge-dot"></span>LIVE</span>
+        <span class="badge badge-blue">Professional</span>
+        <span class="badge badge-green" id="saveStatus" style="display:none;"><span class="badge-dot"
+            id="saveStatusDot"></span>Saved</span>
+        <select id="langSelect">
+          <option value="vi">VIE 🇻🇳</option>
+          <option value="en">ENG 🇬🇧</option>
+          <option value="es">ESP 🇪🇸</option>
+          <option value="fr">FRA 🇫🇷</option>
+          <option value="ja">JPN 🇯🇵</option>
+          <option value="zh">CHN 🇨🇳</option>
+        </select>
+        <button class="btn-help" id="btn-help">❓ Hướng dẫn</button>
+      </div>
+    </div>
+
+    <!-- PROJECT & LAYOUT -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="1" width="12" height="12" rx="2" />
+            <path d="M4 5h6M4 7h4" />
+          </svg>
+        </div>
+        <span data-translate="secProjectLayout">Project &amp; Layout</span>
+      </div>
+      <div class="layout-cols cols4">
+        <label class="ctrl"><span data-translate="lblProjectName">Project Name</span>
+          <input type="text" id="projectName" value="CreditRoll_Show" data-translate-placeholder="plcProjectName"
+            placeholder="Tên project…">
+        </label>
+        <label class="ctrl"><span data-translate="lblMode">Mode</span>
+          <select id="masterMode">
+            <option value="master" data-translate="optMaster">MASTER TEMPLATE</option>
+            <option value="copy" data-translate="optCopy">NEW SHOW COPY</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblCrewLayout">Bố cục Crew (Layout)</span>
+          <select id="crewLayout">
+            <option value="center" data-translate="optCenter" selected>Căn Giữa Toàn Bộ (Classic)</option>
+            <option value="split" data-translate="optSplit">Chia Hai Cột (Cinema Split)</option>
+            <option value="left" data-translate="optLeft">Căn Trái (Cuộn Dọc)</option>
+            <option value="right" data-translate="optRight">Căn Phải (Cuộn Dọc)</option>
+            <option value="top" data-translate="optTop">Căn Mép Trên (Cuộn Ngang)</option>
+            <option value="bottom" data-translate="optBottom">Căn Mép Dưới (Cuộn Ngang)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblScrollDir">Hướng cuộn (Direction)</span>
+          <select id="scrollDir">
+            <option value="vertical" data-translate="optScrollDirVertical" selected>Dọc </option>
+            <option value="horizontal-r2l" data-translate="optScrollDirR2L">Ngang</option>
+
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- GENERAL SETTINGS -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7" cy="7" r="2" />
+            <path d="M7 1v2M7 11v2M1 7h2M11 7h2M3 3l1.4 1.4M9.6 9.6 11 11M3 11l1.4-1.4M9.6 4.4 11 3" />
+          </svg>
+        </div>
+        <span data-translate="secGeneralSettings">General Settings</span>
+      </div>
+      <div class="layout-cols cols3">
+        <label class="ctrl"><span data-translate="lblScrollSpeed">Tốc độ cuộn (px/s)</span><input type="number"
+            id="scrollSpeed" value="120" min="20" max="800"></label>
+        <label class="ctrl"><span data-translate="lblLineHeight">Line Height</span><input type="number" id="lineHeight"
+            value="1.4" min="1.0" max="3.0" step="0.1"></label>
+        <label class="ctrl"><span data-translate="lblEndMode">Ending Mode</span>
+          <select id="endMode">
+            <option value="scrollout" data-translate="optScrollOut">Scroll Out</option>
+            <option value="loop" data-translate="optLoop">Loop vô hạn</option>
+            <option value="cinema" data-translate="optCinema">Cinema Fade</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblAutoFitText">Auto-fit chữ dài</span>
+          <select id="autoFitText">
+            <option value="off" data-translate="optOff" selected>Không co (Wrap)</option>
+            <option value="shrink" data-translate="optShrink">Thu nhỏ chữ (Shrink)</option>
+            <option value="scale" data-translate="optScale">Nén ngang chữ (Scale X)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblResolution">Resolution</span>
+          <select id="quality">
+            <option value="1280x720">HD 1280×720</option>
+            <option value="1920x1080">Full HD 1920×1080</option>
+            <option value="3840x2160" selected>4K 3840×2160</option>
+            <option value="7680x4320">8K 7680×4320</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblSafetyArea">Safety Area (Vùng an toàn)</span>
+          <select id="safetyArea">
+            <option value="off" data-translate="optSafeOff" selected>Không hiển thị (Off)</option>
+            <option value="90">Action Safe (90%)</option>
+            <option value="80">Title Safe (80%)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE & RENDER -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 11 7 3l5 8H2z" />
+            <path d="M7 9v-3" />
+          </svg>
+        </div>
+        <span data-translate="secPerformanceRender">Performance &amp; Render</span>
+      </div>
+      <div class="layout-cols cols3">
+        <label class="ctrl"><span data-translate="lblFps">Màn hình / Tần số quét</span>
+          <select id="fps">
+            <option value="0" data-translate="optFpsVsync" selected>(V-Sync Realtime)</option>
+            <option value="24">24 FPS Cinema</option>
+            <option value="25">25 FPS PAL</option>
+            <option value="30">30 FPS NTSC</option>
+            <option value="50">50 FPS Broadcast</option>
+            <option value="60">60 FPS Smooth</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblRenderMode">Render Mode</span>
+          <select id="renderMode">
+            <option value="gpu" data-translate="optGpu" selected>GPU Accelerated</option>
+            <option value="balanced" data-translate="optBalanced">Balanced</option>
+            <option value="safe" data-translate="optSafe">Compatibility Safe</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblMotionBlur">Motion Blur</span>
+          <select id="motionBlur">
+            <option value="off" selected>OFF</option>
+            <option value="low">LOW</option>
+            <option value="medium">MEDIUM</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblImageQuality">Image Quality</span>
+          <select id="imageQuality">
+            <option value="0.7">Compressed (0.7)</option>
+            <option value="0.85" selected>Balanced (0.85)</option>
+            <option value="1.0">Maximum (1.0)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblGammaControl">Khử viền Alpha / Gamma</span>
+          <select id="gammaControl">
+            <option value="standard" data-translate="optGammaStandard" selected>Mượt mà (Standard)</option>
+            <option value="linear" data-translate="optGammaLinear">Gamma Linear (Khử viền đen)</option>
+            <option value="subpixel" data-translate="optGammaSubpixel">Sắc nét (Subpixel)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblRowGap">Khoảng cách giữa các dòng (px)</span>
+          <input type="number" id="rowGap" value="10" min="0" max="100">
+        </label>
+        <label class="ctrl"><span data-translate="lblNameOnlyGap">Khoảng cách dòng chỉ có Tên (px)</span>
+          <input type="number" id="nameOnlyGap" value="10" min="0" max="100">
+        </label>
+        <label class="ctrl"><span data-translate="lblJobNameGap">Khoảng cách Chức vụ &amp; Tên (px)</span>
+          <input type="number" id="jobNameGap" value="0" min="-50" max="200">
+        </label>
+      </div>
+    </div>
+
+    <!-- FONT SETTINGS -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11 6 3h2l4 8" />
+            <path d="M4 8h6" />
+          </svg>
+        </div>
+        <span data-translate="secFontSettings">Font Settings</span>
+      </div>
+      <div class="layout-cols cols3">
+        <label class="ctrl"><span data-translate="lblFontFamily">Font Family</span>
+          <select id="fontSelect">
+            <optgroup label="── Web Safe ──">
+              <option value="Arial">Arial ✓</option>
+              <option value="'Segoe UI'">Segoe UI ✓</option>
+              <option value="Tahoma">Tahoma ✓</option>
+              <option value="Verdana">Verdana ✓</option>
+              <option value="Georgia">Georgia ✓</option>
+              <option value="'Times New Roman'">Times New Roman ✓</option>
+              <option value="'Trebuchet MS'">Trebuchet MS ✓</option>
+            </optgroup>
+            <optgroup label="── Google Fonts ──">
+              <option value="gf:Roboto" data-gf="Roboto:wght@400;700">Roboto</option>
+              <option value="gf:Open Sans" data-gf="Open+Sans:wght@400;700">Open Sans</option>
+              <option value="gf:Lato" data-gf="Lato:wght@400;700">Lato</option>
+              <option value="gf:Montserrat" data-gf="Montserrat:wght@400;700">Montserrat</option>
+              <option value="gf:Oswald" data-gf="Oswald:wght@400;700">Oswald</option>
+              <option value="gf:Raleway" data-gf="Raleway:wght@400;700">Raleway</option>
+              <option value="gf:Playfair Display" data-gf="Playfair+Display:wght@400;700">Playfair Display</option>
+              <option value="gf:Noto Sans" data-gf="Noto+Sans:wght@400;700">Noto Sans (Việt)</option>
+              <option value="gf:Be Vietnam Pro" data-gf="Be+Vietnam+Pro:wght@400;700">Be Vietnam Pro ★</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblFontStyle">Font Style</span>
+          <select id="fontWeight">
+            <option value="normal" data-translate="optRegular">Regular</option>
+            <option value="bold" data-translate="optBold">Bold</option>
+            <option value="italic" data-translate="optItalic">Italic</option>
+            <option value="bold italic" data-translate="optBoldItalic">Bold Italic</option>
+          </select>
+        </label>
+        <label class="ctrl"><span data-translate="lblBaseSize">Base Size (px)</span><input type="number" id="fontSize"
+            value="32" min="8" max="200"></label>
+      </div>
+      <div id="fontPreview" style="background:#111;color:#fff;">
+        <span data-translate="previewText">Huỳnh Việt KA — VietKA TV</span>
+        <button class="btn btn-primary"
+          style="position:absolute;right:12px;bottom:10px;font-size:11px;padding:7px 14px;" id="btn-preview"><span
+            data-translate="btnPreview">👁 Xem trước</span></button>
+      </div>
+    </div>
+
+    <!-- COLOR & SIZE SETTINGS -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="4" cy="4" r="2" />
+            <circle cx="10" cy="4" r="2" />
+            <circle cx="4" cy="10" r="2" />
+            <circle cx="10" cy="10" r="2" />
+          </svg>
+        </div>
+        <span data-translate="secColorSize">Color &amp; Size Settings</span>
+      </div>
+      <div class="layout-cols cols4">
+        <label class="ctrl"><span data-translate="lblJobSize">Job Size (px)</span><input type="number" id="jobSize"
+            value="32" min="8" max="300"></label>
+        <label class="ctrl"><span data-translate="lblJobColor">Job Color</span>
+          <div class="color-row"><input type="color" id="jobColor" value="#FFD700"><input type="text" id="jobColorHex"
+              value="#FFD700" maxlength="7"></div>
+        </label>
+        <label class="ctrl"><span data-translate="lblNameSize">Name Size (px)</span><input type="number" id="nameSize"
+            value="44" min="8" max="300"></label>
+        <label class="ctrl"><span data-translate="lblNameColor">Name Color</span>
+          <div class="color-row"><input type="color" id="nameColor" value="#FFFFFF"><input type="text" id="nameColorHex"
+              value="#FFFFFF" maxlength="7"></div>
+        </label>
+        <label class="ctrl"><span data-translate="lblSponsorSize">Sponsor Size (px)</span><input type="number"
+            id="sponsorSize" value="38" min="8" max="300"></label>
+        <label class="ctrl"><span data-translate="lblSponsorColor">Sponsor Color</span>
+          <div class="color-row"><input type="color" id="sponsorColor" value="#00e5a0"><input type="text"
+              id="sponsorColorHex" value="#00e5a0" maxlength="7"></div>
+        </label>
+        <label class="ctrl"><span data-translate="lblOtherSize">Other Size (px)</span><input type="number"
+            id="otherSize" value="30" min="8" max="300"></label>
+        <label class="ctrl"><span data-translate="lblOtherColor">Other Color</span>
+          <div class="color-row"><input type="color" id="otherColor" value="#FFD700"><input type="text"
+              id="otherColorHex" value="#FFD700" maxlength="7"></div>
+        </label>
+        <label class="ctrl"><span data-translate="lblLogoSize">Logo Max Height (px)</span><input type="number"
+            id="logoSize" value="180" min="30" max="1000"></label>
+        <label class="ctrl"><span data-translate="lblPreviewBg">Preview BG</span>
+          <div class="color-row"><input type="color" id="previewBg" value="#111111"><input type="text" id="previewBgHex"
+              value="#111111" maxlength="7"></div>
+        </label>
+        <label class="ctrl"><span data-translate="lblExportBgType">Loại Nền Xuất</span>
+          <select id="exportBgType" style="border-color: var(--accent);">
+            <option value="transparent" data-translate="optBgTransparent" selected>Trong suốt (vMix/OBS)</option>
+            <option value="solid" data-translate="optBgSolid">Màu Solid</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- IMPORT DATA -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 1v8M4 6l3 3 3-3" />
+            <path d="M2 10v1a1 1 0 001 1h8a1 1 0 001-1v-1" />
+          </svg>
+        </div>
+        <span data-translate="secImportData">Import Data</span>
+      </div>
+      <div class="layout-cols">
+        <label class="ctrl"><span data-translate="lblCsvIn">Upload CSV (Job, Tên, Cách)</span>
+          <input type="file" id="csvIn" accept=".csv,.txt">
+        </label>
+        <div>
+          <label class="ctrl" style="margin-bottom:6px;"><span data-translate="lblExcelData">Paste từ Excel (Job [Tab]
+              Tên [Tab] Cách)</span></label>
+          <textarea id="excelData" data-translate-placeholder="plcExcel"
+            placeholder="Dán dữ liệu Excel vào đây…"></textarea>
+          <button class="btn btn-outline btn-full" style="margin-top:8px;" id="btn-import-paste"><span
+              data-translate="btnImportPaste">↑ Import Pasted Data</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREW & STAFF -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="4" r="2" />
+            <path d="M1 12c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+            <circle cx="11" cy="5" r="1.5" />
+            <path d="M9 12c0-1.7 1-3 2.5-3" />
+          </svg>
+        </div>
+        <span data-translate="secCrewStaff">Crew &amp; Staff</span>
+      </div>
+      <div class="row-label">
+        <span data-translate="colJob">Chức vụ / Job</span>
+        <span data-translate="colName">Tên</span>
+        <span class="lbl-del"></span>
+      </div>
+      <div id="crewList"></div>
+      <button class="btn btn-outline" style="margin-top:4px;" id="btn-add-crew"><span data-translate="btnAddCrew">+ Add
+          Line</span></button>
+    </div>
+
+    <!-- SPONSORSHIP TIERS -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 1l1.5 3 3.5.5-2.5 2.5.5 3.5L7 9l-3 1.5.5-3.5L2 4.5 5.5 4z" />
+          </svg>
+        </div>
+        <span data-translate="secSponsorship">Sponsorship Tiers</span>
+      </div>
+      <div id="tierList"></div>
+      <button class="btn btn-outline" id="btn-add-tier"><span data-translate="btnAddTier">+ Add Tier</span></button>
+    </div>
+
+    <!-- OTHER ITEMS -->
+    <div class="section">
+      <div class="section-title">
+        <div class="section-title-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 4h10M2 7h8M2 10h6" />
+          </svg>
+        </div>
+        <span data-translate="secOtherItems">Other Items</span>
+      </div>
+      <div class="row-label">
+        <span data-translate="colLabel">Label</span>
+        <span data-translate="colContent">Nội dung</span>
+        <span class="lbl-del"></span>
+      </div>
+      <div id="otherList"></div>
+      <button class="btn btn-outline" style="margin-top:4px;" id="btn-add-other"><span data-translate="btnAddOther">+
+          Add Line</span></button>
+      <div class="inline-action-bar">
+        <button class="btn btn-export btn-full" style="flex:1;" id="btn-export"><span data-translate="btnExport">⬇
+            EXPORT FILE</span></button>
+        <button class="btn-video-export" id="btn-export-video" title="Xuất video WebM Alpha cho vMix/OBS">🎬 VIDEO
+          ALPHA</button>
+        <button class="btn btn-danger" style="flex:0 0 auto;padding:14px 20px;font-size:13px;" id="btn-clear"
+          title="Xoá toàn bộ dữ liệu"><span data-translate="btnClear">🗑 Xoá tất cả</span></button>
+      </div>
+    </div>
+
+
+
+  </div>
+
+  <!-- LIVE PREVIEW OVERLAY -->
+  <div id="previewOverlay">
+    <button id="closePreviewBtn"><span data-translate="btnClosePreview">✕ Đóng xem trước</span></button>
+    <div id="previewContainer"></div>
+  </div>
+
+  <!-- VIDEO ALPHA EXPORT MODAL -->
+  <div id="videoExportModal">
+    <div class="vem-box">
+      <div class="vem-title">🎬 Xuất Video Alpha (WebM/VP9)</div>
+      <div class="vem-sub">Xuất credit roll dạng video trong suốt · Dùng cho vMix / OBS / Premiere</div>
+
+      <div class="vem-warning">
+        ⚠️ Tính năng này yêu cầu <strong>Chromium / Edge / Chrome</strong>. Firefox không hỗ trợ VP9 Alpha encode.<br>
+        Thời gian xuất = thời gian thực của animation. Không đóng tab trong khi xuất.
+      </div>
+
+      <div class="vem-grid">
+        <label class="ctrl"><span>Giới hạn độ phân giải</span>
+          <select id="vemResLimit">
+            <option value="1280x720">HD 1280×720</option>
+            <option value="1920x1080" selected>Full HD 1920×1080</option>
+            <option value="3840x2160">4K 3840×2160 (chậm)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span>FPS ghi hình</span>
+          <select id="vemFps">
+            <option value="24">24 FPS Cinema</option>
+            <option value="25">25 FPS PAL</option>
+            <option value="30" selected>30 FPS</option>
+            <option value="60">60 FPS Smooth</option>
+          </select>
+        </label>
+        <label class="ctrl"><span>Bitrate Video (Mbps)</span>
+          <select id="vemBitrate">
+            <option value="8">8 Mbps (nhỏ)</option>
+            <option value="20" selected>20 Mbps (chuẩn)</option>
+            <option value="50">50 Mbps (cao)</option>
+            <option value="100">100 Mbps (lossless-like)</option>
+          </select>
+        </label>
+        <label class="ctrl"><span>Codec ưu tiên</span>
+          <select id="vemCodec">
+            <option value="vp9" selected>VP9 (Alpha · vMix/OBS)</option>
+            <option value="vp8">VP8 (tương thích rộng)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="vem-info" id="vemEstimate">
+        ⏱ Ước tính: đang tính...
+      </div>
+
+      <div class="vem-progress-wrap" id="vemProgressWrap">
+        <div class="vem-progress-bar-outer">
+          <div class="vem-progress-bar-inner" id="vemProgressBar"></div>
+        </div>
+        <div class="vem-status-text" id="vemStatusText">Đang khởi tạo…</div>
+      </div>
+
+      <div class="vem-actions">
+        <button class="btn-video-export" style="flex:1;justify-content:center;" id="vemStartBtn">🎬 Bắt đầu xuất
+          video</button>
+        <button class="btn btn-outline" style="padding:14px 18px;" id="vemCancelBtn">✕ Huỷ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="helpModal">
+    <div class="hm-box">
+      <div class="hm-header">
+        <div class="hm-logo">🎥</div>
+        <div class="hm-header-text">
+          <h2>Hướng dẫn sử dụng</h2>
+          <p>vMix Credit Roll Builder · VietKA.TV · Phần mềm tạo bảng chạy chữ chuyên nghiệp</p>
+        </div>
+        <button class="hm-close" id="helpCloseBtn">✕ Đóng</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="hm-tabs">
+        <button class="hm-tab active" data-tab="overview">🏠 Tổng quan</button>
+        <button class="hm-tab" data-tab="sections">📄 Các mục cài đặt</button>
+        <button class="hm-tab" data-tab="keyboard">⌨️ Phím tắt</button>
+        <button class="hm-tab" data-tab="export-html">⬇ Xuất HTML</button>
+        <button class="hm-tab" data-tab="export-video">🎬 Xuất Video Alpha</button>
+        <button class="hm-tab" data-tab="vmix-obs">📹 vMix / OBS</button>
+      </div>
+
+      <!-- Tab: Tổng quan -->
+      <div class="hm-panel active" id="tab-overview">
+        <div class="hm-section">
+          <div class="hm-section-title">Phần mềm này làm gì?</div>
+          <p class="hm-text">
+            <strong>vMix Credit Roll Builder</strong> là công cụ tạo bảng chạy chữ (Credit Roll) phật sóng chuyên
+            nghiệp.<br>
+            Bạn nhập danh sách nhân viên, nhà tài trợ, cấu hình font/màu/tốc độ — rồi xuất ra:
+          </p>
+          <div class="hm-badge-row">
+            <span class="hm-tag hm-tag-green">⬇ File HTML (chạy trực tiếp trong vMix / OBS)</span>
+            <span class="hm-tag hm-tag-blue">🎬 Video WebM Alpha (trong suốt — overlay không cần greenscreen)</span>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Quy trình làm việc</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body"><strong>Nhập dữ liệu:</strong> Điền thông tin Crew &amp; Staff, thêm nhóm tài trợ,
+              nội dung khác. Hoặc paste từ Excel.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body"><strong>Cài đặt hiệu ứng:</strong> Chọn font, màu chữ, tốc độ cuộn, bố cục (giữa /
+              hai cột / trái / phải).</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body"><strong>Xem trước:</strong> Nhấn nút <code>👁 Xem trước</code> để kiểm tra toàn
+              màn hình.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">4</div>
+            <div class="hm-step-body"><strong>Xuất file:</strong> Nhấn <code>⬇ EXPORT FILE</code> để lấy file HTML, hoặc
+              <code>🎬 VIDEO ALPHA</code> để xuất video WebM trong suốt.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">5</div>
+            <div class="hm-step-body"><strong>Đưa vào sản xuất:</strong> Load file HTML hoặc video vào vMix / OBS và
+              phát sóng!</div>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Dữ liệu tự động lưu</div>
+          <p class="hm-text">Mọi thay đổi được <strong>tự động lưu vào IndexedDB</strong> của trình duyệt. Khi mở lại
+            trang, tất cả dữ liệu cũ sẽ được khôi phục tự động. Không cần lưu thủ công.</p>
+        </div>
+      </div>
+
+      <!-- Tab: Các mục -->
+      <div class="hm-panel" id="tab-sections">
+        <div class="hm-grid">
+          <div class="hm-card">
+            <div class="hm-card-title">🗂 Project &amp; Layout</div>
+            <p>Tên dự án, chế độ (Master / Copy), bố cục chữ (giữa / hai cột / trái / phải), hướng cuộn (dọc / ngang).
+            </p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">⚙️ General Settings</div>
+            <p>Tốc độ cuộn (px/s), line height, chế độ kết thúc (Scroll Out / Loop / Cinema Fade), auto-fit chữ dài, độ
+              phân giải, vùng an toàn.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">⚡ Performance &amp; Render</div>
+            <p>Tần số quét, render mode (GPU / Balanced / Safe), motion blur, chất lượng ảnh, gamma, khoảng cách giữa
+              các dòng.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">🔤 Font Settings</div>
+            <p>Chọn font (Web Safe hoặc Google Fonts), style (Regular/Bold/Italic), cỡ chữ cơ sở. Xem trước font ngay
+              trong preview bên dưới.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">🎨 Color &amp; Size</div>
+            <p>Riêng biệt cho từng loại: Job (chức vụ), Name (tên), Sponsor (nhà tài trợ), Other (mục khác), Logo. Màu
+              nền preview và loại nền xuất (trong suốt / solid).</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">📥 Import Data</div>
+            <p>Upload file <code>.csv</code> hoặc paste thẳng từ Excel (cột: Chức vụ <code>[Tab]</code> Tên). Dữ liệu
+              được thêm vào danh sách Crew tự động.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">👥 Crew &amp; Staff</div>
+            <p>Danh sách nhân sự: mỗi dòng gồm <strong>Chức vụ</strong> và <strong>Tên</strong>. Nếu chỉ có Tên (bỏ
+              trống Chức vụ) sẽ hiển thị nư dòng tiêu đề riêng.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">⭐ Sponsorship Tiers</div>
+            <p>Nhóm tài trợ: mỗi nhóm có tiêu đề và logo. Nhấn <code>+ Logo</code> để upload nhiều logo cùng một nhóm
+              (hiển thị hàng ngang).</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">📝 Other Items</div>
+            <p>Các mục bổ sung: bản quyền, lời cảm ơn, thông tin liên hệ. Hiển thị sau các mục Crew và Sponsor.</p>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Mẹo nhập dữ liệu từ Excel</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body">Trong Excel, cột A = Chức vụ, cột B = Tên.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body">Bôi đen các ô cần dán, nhấn <kbd>Ctrl</kbd>+<kbd>C</kbd>.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body">Dán vào ô "Paste từ Excel" rồi nhấn nút <code>↑ Import Pasted Data</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Phím tắt -->
+      <div class="hm-panel" id="tab-keyboard">
+        <div class="hm-section">
+          <div class="hm-section-title">Phím tắt trong cử số Xem Trước (Live Preview)</div>
+          <p class="hm-text">Khi bấm <code>👁 Xem trước</code>, cử số hiện ra toàn màn hình. Trong đó, các phím sau hoạt
+            động:</p>
+          <table class="hm-kbd-table">
+            <thead>
+              <tr>
+                <th>Phím</th>
+                <th>Chức năng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><kbd>Space</kbd></td>
+                <td>Phát / Tạm dừng animation</td>
+              </tr>
+              <tr>
+                <td><kbd>R</kbd></td>
+                <td>Khởi động lại từ đầu</td>
+              </tr>
+              <tr>
+                <td><kbd>↑</kbd> Arrow Up</td>
+                <td>Tăng tốc độ cuộn +10 px/s</td>
+              </tr>
+              <tr>
+                <td><kbd>↓</kbd> Arrow Down</td>
+                <td>Giảm tốc độ cuộn −10 px/s</td>
+              </tr>
+              <tr>
+                <td><kbd>S</kbd></td>
+                <td>Bật / Tắt viền an toàn (Safety Area 90% → 80% → Off)</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>Dừng khẩn cấp (Emergency Stop) — ẩn toàn bộ nội dung</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd> (lần 2)</td>
+                <td>Khôi phục và tiếp tục phát</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Phím tắt trong File HTML xuất ra</div>
+          <p class="hm-text">File HTML xuất ra hoạt động giống hệt cDSS số xem trước. Có thể điều khiển trực tiếp bằng
+            các phím trên khi mở file ở trình duyệt hoặc trong vMix Browser Source.</p>
+          <table class="hm-kbd-table">
+            <thead>
+              <tr>
+                <th>Phím</th>
+                <th>Tác dụng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><kbd>Space</kbd></td>
+                <td>Phát / Tạm dừng</td>
+              </tr>
+              <tr>
+                <td><kbd>R</kbd></td>
+                <td>Restart từ đầu</td>
+              </tr>
+              <tr>
+                <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+                <td>Điều chỉnh tốc độ thời gian thực</td>
+              </tr>
+              <tr>
+                <td><kbd>S</kbd></td>
+                <td>Safety Area overlay</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>Emergency Stop / Khôi phục</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">URL Parameters — Điều khiển từ xa</div>
+          <p class="hm-text">Thêm tham số vào URL của file HTML để tự động hóa:</p>
+          <table class="hm-kbd-table">
+            <thead>
+              <tr>
+                <th>Tham số</th>
+                <th>Ý nghĩa</th>
+                <th>Ví dụ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>?autoplay=true</code></td>
+                <td>Tự phát khi mở</td>
+                <td><code>file.html?autoplay=true</code></td>
+              </tr>
+              <tr>
+                <td><code>?speed=200</code></td>
+                <td>Ghi đè tốc độ (px/s)</td>
+                <td><code>file.html?speed=150</code></td>
+              </tr>
+              <tr>
+                <td><code>?loop=true</code></td>
+                <td>Bật chế độ loop</td>
+                <td><code>file.html?loop=true</code></td>
+              </tr>
+              <tr>
+                <td><code>?safe=90</code></td>
+                <td>Hiển thị safety area 90%</td>
+                <td><code>file.html?safe=80</code></td>
+              </tr>
+              <tr>
+                <td><code>?dir=vertical</code></td>
+                <td>Hướng cuộn</td>
+                <td><code>?dir=horizontal-r2l</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Xuất HTML -->
+      <div class="hm-panel" id="tab-export-html">
+        <div class="hm-section">
+          <div class="hm-section-title">Xuất file HTML</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body">Nhập đủ dữ liệu, chọn độ phân giải (HD/Full HD/4K), cài font và màu.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body">Mục <strong>Loại Nền Xuất</strong> chọn <code>Trong suốt (vMix/OBS)</code> để nền
+              trong suốt khi chạy trong phần mềm.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body">Nhấn <code>⬇ EXPORT FILE</code> — file <code>.html</code> sẽ được tải xuống.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">4</div>
+            <div class="hm-step-body">File HTML tự động chạy animation khi được load. Không cần server, mở thẳng trong
+              trình duyệt.</div>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Dùng trong vMix</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body">vMix → <strong>Add Input</strong> → chọn <strong>Web Browser</strong>.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body">Nhập đưỜng dẫn file: <code>file:///C:/path/to/YourFile.html</code></div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body">Bật <strong>Enable JavaScript</strong> và <strong>Transparent Background</strong>.
+            </div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">4</div>
+            <div class="hm-step-body">Thêm lên Timeline, chạy cùng với nguồn video chính.</div>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Dùng trong OBS Studio</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body">Sources → <strong>+</strong> → <strong>Browser</strong>.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body">URL: <code>file:///C:/path/to/YourFile.html</code> &nbsp;·&nbsp; Width/Height = độ
+              phân giải bạn chọn.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body">Tích <strong>Shutdown source when not visible</strong> để reset khi bắt đầu mới.
+            </div>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Cài đặt Render Mode nào tốt nhất?</div>
+          <div class="hm-grid">
+            <div class="hm-card">
+              <div class="hm-card-title">⚡ GPU Accelerated (khuyến nghị)</div>
+              <p>Dùng Web Animations API chạy trên GPU. Mượt nhất, ít CPU nhất. Yêu cầu Chrome / Edge mới.</p>
+            </div>
+            <div class="hm-card">
+              <div class="hm-card-title">🔵 Balanced</div>
+              <p>Dùng CSS Keyframes. Tương thích rộng hơn, hiệu năng tốt trên máy trung bình.</p>
+            </div>
+            <div class="hm-card">
+              <div class="hm-card-title">🟡 Compatibility Safe</div>
+              <p>Dùng requestAnimationFrame thuần JS. Dùng cho máy cũ hoặc vMix trên máy yếu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Xuất Video Alpha -->
+      <div class="hm-panel" id="tab-export-video">
+        <div class="hm-section">
+          <div class="hm-section-title">Video Alpha là gì?</div>
+          <p class="hm-text">Là file video <strong>WebM / VP9</strong> có <strong>kênh alpha (trong suốt)</strong>. Bạn
+            có thể đặt nó lên mọi nội dung khác trong vMix / OBS / Premiere mà không cần greenscreen.</p>
+          <div class="hm-badge-row">
+            <span class="hm-tag hm-tag-green">✅ Codec: VP9 Alpha</span>
+            <span class="hm-tag hm-tag-blue">✅ Container: WebM</span>
+            <span class="hm-tag hm-tag-warn">⚠️ Yêu cầu Chrome / Edge</span>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Hướng dẫn xuất</div>
+          <div class="hm-step">
+            <div class="hm-step-num">1</div>
+            <div class="hm-step-body">Nhập xong dữ liệu, nhấn <code>🎬 VIDEO ALPHA</code> (nút xanh lá bên cạnh EXPORT
+              FILE).</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">2</div>
+            <div class="hm-step-body">Chọn <strong>Giới hạn độ phân giải</strong>: Full HD (1920×1080) đủ dùng trong hầu
+              hết dự án.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">3</div>
+            <div class="hm-step-body">Chọn <strong>FPS</strong>: 30fps cho chuẩn, 25fps cho PAL/châu Âu.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">4</div>
+            <div class="hm-step-body"><strong>Bitrate</strong>: 20 Mbps đủ chất lượng cao. 50-100 Mbps cho xuất bản
+              master.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">5</div>
+            <div class="hm-step-body">Nhấn <code>🎬 Bắt đầu xuất video</code> và <strong>không đổi tab</strong> trong
+              khi đang ghi.</div>
+          </div>
+          <div class="hm-step">
+            <div class="hm-step-num">6</div>
+            <div class="hm-step-body">Khi xong, file <code>TênDựÁn_alpha.webm</code> sẽ được tải tự động.</div>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">Kỹ thuật render frame-accurate</div>
+          <p class="hm-text">Công cụ dùng <strong>virtual clock</strong> (frameIndex &times; frameDuration) thay vì đồng
+            hồ thực. Mỗi frame được vẽ chính xác tại thời điểm ảo tương ứng — không bị jitter dù máy chậm hay tab bị
+            che.</p>
+          <div class="hm-badge-row">
+            <span class="hm-tag hm-tag-green">1s Intro trong suốt</span>
+            <span class="hm-tag hm-tag-green">Animation chạy</span>
+            <span class="hm-tag hm-tag-green">1s Outro trong suốt</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: vMix / OBS -->
+      <div class="hm-panel" id="tab-vmix-obs">
+        <div class="hm-grid">
+          <div class="hm-card">
+            <div class="hm-card-title">🎬 vMix — Dùng File HTML</div>
+            <p>Add Input → Web Browser → nhập đường dẫn file → bật <em>Transparent BG</em> + <em>JavaScript</em> → đưa
+              vào layer trên cùng.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">🎬 vMix — Dùng Video Alpha</div>
+            <p>Add Input → Video/DVD → chọn file <code>.webm</code> → trong <em>Settings</em> bật <strong>Alpha
+                Channel</strong> hoặc dùng <em>Chroma Key</em> mode Alpha.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">📹 OBS — Dùng File HTML</div>
+            <p>Sources → Browser → Local File → chọn file HTML → Width/Height khớp với Output Resolution.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">📹 OBS — Dùng Video Alpha</div>
+            <p>Sources → Media Source → chọn file <code>.webm</code>. OBS tự động nhận kênh alpha của VP9 WebM.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">🎥 Premiere Pro / After Effects</div>
+            <p>Import file <code>.webm</code> vào Project → kéo vào Timeline. AE / Pr nhận alpha VP9. Xuất ProRes 4444
+              cho đầu ra master.</p>
+          </div>
+          <div class="hm-card">
+            <div class="hm-card-title">ℹ️ Lưu ý quan trọng</div>
+            <p>Độ phân giải file HTML/Video phải khớp với Output Resolution của vMix/OBS. Nếu dùng 4K source, chọn 4K
+              trong tool.</p>
+          </div>
+        </div>
+        <div class="hm-divider"></div>
+        <div class="hm-section">
+          <div class="hm-section-title">So sánh: HTML vs Video Alpha</div>
+          <table class="hm-kbd-table">
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th>⬇ File HTML</th>
+                <th>🎬 Video Alpha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Chất lượng chữ</td>
+                <td>Vector — sắc nét mọi độ phân giải</td>
+                <td>Raster — phụ thuộc FPS và bitrate</td>
+              </tr>
+              <tr>
+                <td>Hiệu năng</td>
+                <td>Dùng CPU/GPU lúc phát</td>
+                <td>Chỉ decode video — rất nhẹ</td>
+              </tr>
+              <tr>
+                <td>Logo / Ảnh</td>
+                <td>Hỗ trợ mọi định dạng</td>
+                <td>Phụ thuộc chất lượng lúc render</td>
+              </tr>
+              <tr>
+                <td>Tương tác trực tiếp</td>
+                <td>Phím tắt, URL params</td>
+                <td>Không điều chỉnh sau khi xuất</td>
+              </tr>
+              <tr>
+                <td>Khả năng tương thích</td>
+                <td>Cần Browser Source</td>
+                <td>Dùng được mọi phần mềm dựng</td>
+              </tr>
+              <tr>
+                <td>Khuyến nghị dùng khi</td>
+                <td>Dự án sống (live) cần điều chỉnh</td>
+                <td>Cần lưu trữ vĩnh viễn / chia sẻ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* __ 0x5052_4F54 __ */
+    (function (_0xf2a, _0xb3c) {
+      var _k = function (_0x1, _0x2) { _0x1 = _0x1 - 0x0; return _0xf2a[_0x1]; }; (function () {
+
+        /* ── LAYER 1: Context-menu & Keyboard Shield ── */
+        var _wm = String.fromCharCode;
+        var _ka = [0x49, 0x4a, 0x43, 0x4b, 0x45, 0x4d];
+        var _kb = [0x53, 0x55, 0x50];
+        var _msg = _wm(0x48, 0x61, 0x6e, 0x68) + ' ' + _wm(0x111, 0x1ed9, 0x63) + ' ' + _wm(0x62, 0x1ecb) + ' ' + _wm(0x76, 0xf4, 0x20, 0x68, 0x69, 0x1ec7, 0x75, 0x20, 0x68, 0xf3, 0x61);
+        document[_wm(0x61, 0x64, 0x64, 0x45, 0x76, 0x65, 0x6e, 0x74, 0x4c, 0x69, 0x73, 0x74, 0x65, 0x6e, 0x65, 0x72)](_wm(0x63, 0x6f, 0x6e, 0x74, 0x65, 0x78, 0x74, 0x6d, 0x65, 0x6e, 0x75), function (e) { e[_wm(0x70, 0x72, 0x65, 0x76, 0x65, 0x6e, 0x74, 0x44, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74)](); });
+        document[_wm(0x61, 0x64, 0x64, 0x45, 0x76, 0x65, 0x6e, 0x74, 0x4c, 0x69, 0x73, 0x74, 0x65, 0x6e, 0x65, 0x72)](_wm(0x6b, 0x65, 0x79, 0x64, 0x6f, 0x77, 0x6e), function (e) {
+          var _k = e.key ? e.key.toUpperCase() : '';
+          if (e.key === _wm(0x46, 0x31, 0x32)) { e.preventDefault(); return; }
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && _ka.map(function (c) { return String.fromCharCode(c); }).indexOf(_k) > -1) { e.preventDefault(); return; }
+          if ((e.ctrlKey || e.metaKey) && _kb.map(function (c) { return String.fromCharCode(c); }).indexOf(_k) > -1) { e.preventDefault(); return; }
+          if (e.key === _wm(0x46, 0x31) && e.ctrlKey) { e.preventDefault(); return; }
+        });
+
+        /* ── LAYER 2: Infinite Debugger Trap — freezes DevTools ── */
+        var _dbg = function () {
+          var _x = (function () { });
+          try {
+            (function () {
+              return _x;
+            })[_wm(0x63, 0x6f, 0x6e, 0x73, 0x74, 0x72, 0x75, 0x63, 0x74, 0x6f, 0x72)](_wm(0x64, 0x65, 0x62) + _wm(0x75, 0x67, 0x67, 0x65, 0x72))[_wm(0x63, 0x61, 0x6c, 0x6c)](_x);
+          } catch (e) { }
+        };
+        var _di = setInterval(_dbg, 0x60);
+
+        /* ── LAYER 3: Timing-based DevTools Open Detector ── */
+        var _dtOpen = false;
+        var _dtCheck = function () {
+          var _t0 = performance.now();
+          _dbg();
+          var _dt = performance.now() - _t0;
+          if (_dt > 0x64 && !_dtOpen) {
+            _dtOpen = true;
+            document.body.style.pointerEvents = 'none';
+            document.body.style.filter = 'blur(12px) grayscale(1)';
+            var _ov = document.createElement('div');
+            _ov.id = '__prot_ov';
+            Object.assign(_ov.style, { position: 'fixed', inset: '0', background: 'rgba(8,14,26,0.97)', zIndex: '2147483647', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'monospace', color: '#ff4757', fontSize: '22px', fontWeight: '900', gap: '16px', letterSpacing: '2px', userSelect: 'none' });
+            _ov.innerHTML = '<div style="font-size:48px;">&#128683;</div><div>DEV TOOLS DETECTED</div><div style="font-size:13px;color:#6b84a8;font-weight:400;letter-spacing:1px;">&#67;&#108;&#111;&#115;&#101;&#32;&#68;&#101;&#118;&#84;&#111;&#111;&#108;&#115;&#32;&#116;&#111;&#32;&#99;&#111;&#110;&#116;&#105;&#110;&#117;&#101;</div>';
+            document.body.appendChild(_ov);
+          } else if (_dt < 0x14 && _dtOpen) {
+            _dtOpen = false;
+            document.body.style.pointerEvents = '';
+            document.body.style.filter = '';
+            var _rm = document.getElementById('__prot_ov');
+            if (_rm) _rm.remove();
+          }
+        };
+        setInterval(_dtCheck, 0x3E8);
+
+        /* ── LAYER 4: Window Size Delta Detector ── */
+        var _wsThreshold = 0xa0;
+        var _wsCheck = function () {
+          var _dw = window.outerWidth - window.innerWidth;
+          var _dh = window.outerHeight - window.innerHeight;
+          if ((_dw > _wsThreshold || _dh > _wsThreshold) && !_dtOpen) {
+            _dtOpen = true;
+            document.body.style.opacity = '0.04';
+          } else if (_dw <= _wsThreshold && _dh <= _wsThreshold && _dtOpen && !document.getElementById('__prot_ov')) {
+            _dtOpen = false;
+            document.body.style.opacity = '';
+          }
+        };
+        setInterval(_wsCheck, 0x7D0);
+
+        /* ── LAYER 5: Console Poisoning — Override all console methods ── */
+        var _cp = (function () {
+          var _noop = function () { };
+          var _methods = ['log', 'warn', 'info', 'error', 'debug', 'table', 'dir', 'dirxml', 'trace', 'group', 'groupCollapsed', 'groupEnd', 'count', 'assert', 'profile', 'profileEnd', 'time', 'timeEnd', 'timeLog', 'timeStamp', 'clear'];
+          if (window.console && typeof window.console === 'object') {
+            _methods.forEach(function (m) {
+              try {
+                Object.defineProperty(window.console, m, { get: function () { _dbg(); return _noop; }, set: function () { }, configurable: false });
+              } catch (e) { try { window.console[m] = _noop; } catch (e2) { } }
+            });
+          }
+        })();
+
+        /* ── LAYER 6: Anti Text-Select / Anti Drag / Anti Print ── */
+        document.addEventListener('selectstart', function (e) {
+          var t = e.target;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+          e.preventDefault();
+        });
+        document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        document.addEventListener('drop', function (e) { e.preventDefault(); });
+        window.addEventListener('beforeprint', function () { document.body.style.display = 'none'; });
+        window.addEventListener('afterprint', function () { document.body.style.display = ''; });
+
+      })();
+    })();
+
+    /* ── TRANSLATIONS DICTIONARY ── */
+    const translations = {
+      vi: {
+        appTitle: "vMix Credit Roll Builder",
+        appSubtitle: "Broadcast Scroll Generator · vietka.tv",
+        secProjectLayout: "Project & Layout",
+        secGeneralSettings: "General Settings",
+        secPerformanceRender: "Performance & Render",
+        secFontSettings: "Font Settings",
+        secColorSize: "Color & Size Settings",
+        secImportData: "Import Data",
+        secCrewStaff: "Crew & Staff",
+        secSponsorship: "Sponsorship Tiers",
+        secOtherItems: "Other Items",
+        lblProjectName: "Project Name",
+        lblMode: "Mode",
+        lblCrewLayout: "Bố cục Crew (Layout)",
+        lblScrollSpeed: "Tốc độ cuộn (px/s)",
+        lblLineHeight: "Line Height",
+        lblEndMode: "Ending Mode",
+        lblAutoFitText: "Auto-fit chữ dài",
+        lblResolution: "Resolution",
+        lblSafetyArea: "Safety Area (Vùng an toàn)",
+        lblFps: "Màn hình / Tần số quét",
+        lblRenderMode: "Render Mode",
+        lblMotionBlur: "Motion Blur",
+        lblImageQuality: "Image Quality",
+        lblGammaControl: "Khử viền Alpha / Gamma",
+        lblFontFamily: "Font Family",
+        lblFontStyle: "Font Style",
+        lblBaseSize: "Base Size (px)",
+        lblJobSize: "Job Size (px)",
+        lblJobColor: "Job Color",
+        lblNameSize: "Name Size (px)",
+        lblNameColor: "Name Color",
+        lblSponsorSize: "Sponsor Size (px)",
+        lblSponsorColor: "Sponsor Color",
+        lblOtherSize: "Other Size (px)",
+        lblOtherColor: "Other Color",
+        lblLogoSize: "Logo Max Height (px)",
+        lblPreviewBg: "Preview BG",
+        lblExportBgType: "Loại Nền Xuất",
+        lblCsvIn: "Upload CSV (Job, Tên, Cách)",
+        lblExcelData: "Paste từ Excel (Job [Tab] Tên [Tab] Cách)",
+        colJob: "Chức vụ / Job",
+        colName: "Tên",
+        colSpace: "Cách (px)",
+        colLabel: "Label",
+        colContent: "Nội dung",
+        btnAddCrew: "+ Add Line",
+        btnAddTier: "+ Add Tier",
+        btnAddOther: "+ Add Line",
+        btnExport: "⬇ EXPORT FILE",
+        btnClear: "🗑 Xoá tất cả",
+        btnImportPaste: "↑ Import Pasted Data",
+        btnPreview: "👁 Xem trước",
+        btnClosePreview: "✕ Đóng xem trước",
+        optMaster: "MASTER TEMPLATE",
+        optCopy: "NEW SHOW COPY",
+        optCenter: "Căn Giữa Toàn Bộ (Classic)",
+        optSplit: "Chia Hai Cột (Cinema Split)",
+        optLeft: "Căn Trái (Cuộn Dọc)",
+        optRight: "Căn Phải (Cuộn Dọc)",
+        optTop: "Căn Mép Trên (Cuộn Ngang)",
+        optBottom: "Căn Mép Dưới (Cuộn Ngang)",
+        optScrollOut: "Scroll Out",
+        optLoop: "Loop vô hạn",
+        optCinema: "Cinema Fade",
+        optOff: "Không co (Wrap)",
+        optShrink: "Thu nhỏ chữ (Shrink)",
+        optScale: "Nén ngang chữ (Scale X)",
+        optSafeOff: "Không hiển thị (Off)",
+        optFpsVsync: "(V-Sync Realtime)",
+        optGpu: "GPU Accelerated",
+        optBalanced: "Balanced",
+        optSafe: "Compatibility Safe",
+        optGammaStandard: "Mượt mà (Standard)",
+        optGammaLinear: "Gamma Linear (Khử viền đen)",
+        optGammaSubpixel: "Sắc nét (Subpixel)",
+        optBgTransparent: "Trong suốt (vMix/OBS)",
+        optBgSolid: "Màu Solid",
+        optRegular: "Regular",
+        optBold: "Bold",
+        optItalic: "Italic",
+        optBoldItalic: "Bold Italic",
+        plcProjectName: "Tên project…",
+        plcExcel: "Dán dữ liệu Excel vào đây…",
+        plcJob: "Job / Chức vụ",
+        plcName: "Tên",
+        plcTierTitle: "Tier Title (VD: Nhà tài trợ Vàng)",
+        previewText: "Huỳnh Việt KA — VietKA TV",
+        confirmDeleteRow: "Xoá dòng này?",
+        confirmDeleteTier: "Xoá toàn bộ nhóm tài trợ này?",
+        confirmDeleteLogo: "Xoá logo này?",
+        confirmClearAll: "Xoá toàn bộ dữ liệu? Hành động này không thể hoàn tác.",
+        toastRestored: "✓ Đã khôi phục dữ liệu gần nhất",
+        toastImportedCsv: "Đã import {count} dòng từ CSV",
+        toastImportedExcel: "Đã import {count} dòng",
+        toastClearAll: "Đã xoá toàn bộ dữ liệu khỏi IndexedDB",
+        toastExportSuccess: "✓ Đã xuất file thành công!",
+        toastImageError: "Không đọc được ảnh",
+        loaderBranding: "vMix Credit Roll | Space: Play/Pause | R: Restart | Up/Down: Speed | S: Safe Area | ESC: Emergency Stop",
+        lblScrollDir: "Hướng cuộn (Direction)",
+        optScrollDirVertical: "Dọc ",
+
+        optScrollDirR2L: "Ngang ",
+        lblJobNameGap: "Khoảng cách Chức vụ & Tên (px)",
+        lblRowGap: "Khoảng cách giữa các dòng (px)",
+        lblNameOnlyGap: "Khoảng cách dòng chỉ có Tên (px)"
+      },
+      en: {
+        appTitle: "vMix Credit Roll Builder",
+        appSubtitle: "Broadcast Scroll Generator · vietka.tv",
+        secProjectLayout: "Project & Layout",
+        secGeneralSettings: "General Settings",
+        secPerformanceRender: "Performance & Render",
+        secFontSettings: "Font Settings",
+        secColorSize: "Color & Size Settings",
+        secImportData: "Import Data",
+        secCrewStaff: "Crew & Staff",
+        secSponsorship: "Sponsorship Tiers",
+        secOtherItems: "Other Items",
+        lblProjectName: "Project Name",
+        lblMode: "Mode",
+        lblCrewLayout: "Crew Layout",
+        lblScrollSpeed: "Scroll Speed (px/s)",
+        lblLineHeight: "Line Height",
+        lblEndMode: "Ending Mode",
+        lblAutoFitText: "Auto-fit Long Text",
+        lblResolution: "Resolution",
+        lblSafetyArea: "Safety Area",
+        lblFps: "Framerate (FPS)",
+        lblRenderMode: "Render Mode",
+        lblMotionBlur: "Motion Blur",
+        lblImageQuality: "Image Quality",
+        lblGammaControl: "Border Anti-aliasing / Gamma",
+        lblFontFamily: "Font Family",
+        lblFontStyle: "Font Style",
+        lblBaseSize: "Base Size (px)",
+        lblJobSize: "Job Size (px)",
+        lblJobColor: "Job Color",
+        lblNameSize: "Name Size (px)",
+        lblNameColor: "Name Color",
+        lblSponsorSize: "Sponsor Size (px)",
+        lblSponsorColor: "Sponsor Color",
+        lblOtherSize: "Other Size (px)",
+        lblOtherColor: "Other Color",
+        lblLogoSize: "Logo Max Height (px)",
+        lblPreviewBg: "Preview BG",
+        lblExportBgType: "Export Background",
+        lblCsvIn: "Upload CSV (Job, Name, Spacing)",
+        lblExcelData: "Paste from Excel (Job [Tab] Name [Tab] Spacing)",
+        colJob: "Job / Title",
+        colName: "Name",
+        colSpace: "Spacing (px)",
+        colLabel: "Label",
+        colContent: "Content",
+        btnAddCrew: "+ Add Line",
+        btnAddTier: "+ Add Tier",
+        btnAddOther: "+ Add Line",
+        btnExport: "⬇ EXPORT FILE",
+        btnClear: "🗑 Clear All",
+        btnImportPaste: "↑ Import Pasted Data",
+        btnPreview: "👁 Preview",
+        btnClosePreview: "✕ Close Preview",
+        optMaster: "MASTER TEMPLATE",
+        optCopy: "NEW SHOW COPY",
+        optCenter: "Center All (Classic)",
+        optSplit: "Two Columns (Cinema Split)",
+        optLeft: "Align Left (Vertical)",
+        optRight: "Align Right (Vertical)",
+        optTop: "Align Top (Horizontal)",
+        optBottom: "Align Bottom (Horizontal)",
+        optScrollOut: "Scroll Out",
+        optLoop: "Infinite Loop",
+        optCinema: "Cinema Fade",
+        optOff: "No fit (Wrap)",
+        optShrink: "Shrink Text",
+        optScale: "Scale Horizontal (Scale X)",
+        optSafeOff: "Off",
+        optFpsVsync: "(V-Sync Realtime)",
+        optGpu: "GPU Accelerated",
+        optBalanced: "Balanced",
+        optSafe: "Compatibility Safe",
+        optGammaStandard: "Smooth (Standard)",
+        optGammaLinear: "Linear Gamma (Remove black border)",
+        optGammaSubpixel: "Sharp (Subpixel)",
+        optBgTransparent: "Transparent (vMix/OBS)",
+        optBgSolid: "Solid Color",
+        optRegular: "Regular",
+        optBold: "Bold",
+        optItalic: "Italic",
+        optBoldItalic: "Bold Italic",
+        plcProjectName: "Project name...",
+        plcExcel: "Paste Excel data here...",
+        plcJob: "Job / Title",
+        plcName: "Name",
+        plcTierTitle: "Tier Title (e.g. Gold Sponsor)",
+        previewText: "John Doe — Broadcast Crew",
+        confirmDeleteRow: "Delete this row?",
+        confirmDeleteTier: "Delete this entire sponsorship tier?",
+        confirmDeleteLogo: "Delete this logo?",
+        confirmClearAll: "Clear all data? This action cannot be undone.",
+        toastRestored: "✓ Restored last saved data",
+        toastImportedCsv: "Imported {count} rows from CSV",
+        toastImportedExcel: "Imported {count} rows",
+        toastClearAll: "All data cleared from IndexedDB",
+        toastExportSuccess: "✓ Exported file successfully!",
+        toastImageError: "Cannot read image",
+        loaderBranding: "vMix Credit Roll | Space: Play/Pause | R: Restart | Up/Down: Speed | S: Safe Area | ESC: Emergency Stop",
+        lblScrollDir: "Scroll Direction",
+        optScrollDirVertical: "Vertical (Bottom to Top)",
+        optScrollDirL2R: "Horizontal (Left to Right)",
+        optScrollDirR2L: "Horizontal (Right to Left)",
+        lblJobNameGap: "Job & Name Spacing (px)",
+        lblRowGap: "Row Spacing (px)",
+        lblNameOnlyGap: "Name-only Spacing (px)"
+      },
+      es: {
+        appTitle: "Creador de Créditos de vMix",
+        appSubtitle: "Generador de Créditos Broadcast · vietka.tv",
+        secProjectLayout: "Proyecto y Diseño",
+        secGeneralSettings: "Ajustes Generales",
+        secPerformanceRender: "Rendimiento y Renderizado",
+        secFontSettings: "Ajustes de Fuente",
+        secColorSize: "Ajustes de Color y Tamaño",
+        secImportData: "Importar Datos",
+        secCrewStaff: "Equipo y Personal",
+        secSponsorship: "Patrocinadores",
+        secOtherItems: "Otros Elementos",
+        lblProjectName: "Nombre del Proyecto",
+        lblMode: "Modo",
+        lblCrewLayout: "Diseño del Equipo",
+        lblScrollSpeed: "Velocidad de Desplazamiento (px/s)",
+        lblLineHeight: "Altura de Línea",
+        lblEndMode: "Modo Final",
+        lblAutoFitText: "Ajuste Automático",
+        lblResolution: "Resolución",
+        lblSafetyArea: "Área de Seguridad",
+        lblFps: "Tasa de Refresco (FPS)",
+        lblRenderMode: "Modo de Render",
+        lblMotionBlur: "Desenfoque de Movimiento",
+        lblImageQuality: "Calidad de Imagen",
+        lblGammaControl: "Anti-aliasing de Bordes / Gamma",
+        lblFontFamily: "Familia de Fuente",
+        lblFontStyle: "Estilo de Fuente",
+        lblBaseSize: "Tamaño Base (px)",
+        lblJobSize: "Tamaño del Cargo (px)",
+        lblJobColor: "Color del Cargo",
+        lblNameSize: "Tamaño del Nombre (px)",
+        lblNameColor: "Color del Nombre",
+        lblSponsorSize: "Tamaño del Patrocinador (px)",
+        lblSponsorColor: "Color del Patrocinador",
+        lblOtherSize: "Tamaño de Otro (px)",
+        lblOtherColor: "Color de Otro",
+        lblLogoSize: "Altura Máx del Logo (px)",
+        lblPreviewBg: "Fondo de Vista Previa",
+        lblExportBgType: "Fondo de Exportación",
+        lblCsvIn: "Subir CSV (Cargo, Nombre, Espacio)",
+        lblExcelData: "Pegar desde Excel (Cargo [Tab] Nombre [Tab] Espacio)",
+        colJob: "Cargo / Puesto",
+        colName: "Nombre",
+        colSpace: "Espaciado (px)",
+        colLabel: "Etiqueta",
+        colContent: "Contenido",
+        btnAddCrew: "+ Añadir Fila",
+        btnAddTier: "+ Añadir Categoría",
+        btnAddOther: "+ Añadir Fila",
+        btnExport: "⬇ EXPORTAR ARCHIVO",
+        btnClear: "🗑 Borrar Todo",
+        btnImportPaste: "↑ Importar Datos Pegados",
+        btnPreview: "👁 Vista Previa",
+        btnClosePreview: "✕ Cerrar Vista Previa",
+        optMaster: "PLANTILLA MAESTRA",
+        optCopy: "NUEVA COPIA DE SHOW",
+        optCenter: "Centrado Todo (Clásico)",
+        optSplit: "Dos Columnas (Cinema)",
+        optLeft: "Alinear Izquierda (Vertical)",
+        optRight: "Alinear Derecha (Vertical)",
+        optTop: "Alinear Arriba (Horizontal)",
+        optBottom: "Alinear Abajo (Horizontal)",
+        optScrollOut: "Desplazar Fuera",
+        optLoop: "Bucle Infinito",
+        optCinema: "Desvanecimiento Cine",
+        optOff: "Sin ajuste (Wrap)",
+        optShrink: "Reducir Texto",
+        optScale: "Escalar Horizontal (Scale X)",
+        optSafeOff: "Apagado",
+        optFpsVsync: "(Realtime V-Sync)",
+        optGpu: "GPU Acelerado",
+        optBalanced: "Balanceado",
+        optSafe: "Compatibilidad Segura",
+        optGammaStandard: "Suave (Estándar)",
+        optGammaLinear: "Gamma Lineal (Quitar borde negro)",
+        optGammaSubpixel: "Nítido (Subpíxel)",
+        optBgTransparent: "Transparente (vMix/OBS)",
+        optBgSolid: "Color Sólido",
+        optRegular: "Regular",
+        optBold: "Negrita",
+        optItalic: "Cursiva",
+        optBoldItalic: "Negrita Cursiva",
+        plcProjectName: "Nombre del proyecto...",
+        plcExcel: "Pegue datos de Excel aquí...",
+        plcJob: "Cargo / Puesto",
+        plcName: "Nombre",
+        plcTierTitle: "Título de Categoría (ej. Patrocinador Oro)",
+        previewText: "Juan Pérez — Productor",
+        confirmDeleteRow: "¿Eliminar esta fila?",
+        confirmDeleteTier: "¿Eliminar esta categoría completa?",
+        confirmDeleteLogo: "¿Eliminar este logo?",
+        confirmClearAll: "¿Borrar todos los datos? Esta acción no se puede deshacer.",
+        toastRestored: "✓ Últimos datos guardados restaurados",
+        toastImportedCsv: "Se importaron {count} filas desde CSV",
+        toastImportedExcel: "Se importaron {count} filas",
+        toastClearAll: "Todos los datos borrados de IndexedDB",
+        toastExportSuccess: "✓ ¡Archivo exportado con éxito!",
+        toastImageError: "No se puede leer la imagen",
+        loaderBranding: "Créditos vMix | Espacio: Reproducir/Pausa | R: Reiniciar | Arriba/Abajo: Velocidad | S: Área de Seguridad | ESC: Parada de Emergencia",
+        lblScrollDir: "Dirección de Desplazamiento",
+        optScrollDirVertical: "Vertical (Abajo hacia Arriba)",
+        optScrollDirL2R: "Horizontal (Izquierda a Derecha)",
+        optScrollDirR2L: "Horizontal (Derecha a Izquierda)",
+        lblJobNameGap: "Espacio Cargo y Nombre (px)",
+        lblRowGap: "Espacio entre filas (px)",
+        lblNameOnlyGap: "Espacio de solo Nombre (px)"
+      },
+      fr: {
+        appTitle: "Générateur de Crédits vMix",
+        appSubtitle: "Générateur de Défilement Broadcast · vietka.tv",
+        secProjectLayout: "Projet et Mise en Page",
+        secGeneralSettings: "Paramètres Généraux",
+        secPerformanceRender: "Performance et Rendu",
+        secFontSettings: "Paramètres de Police",
+        secColorSize: "Paramètres de Couleur et Taille",
+        secImportData: "Importer des Données",
+        secCrewStaff: "Équipe et Personnel",
+        secSponsorship: "Niveaux de Sponsoring",
+        secOtherItems: "Autres Éléments",
+        lblProjectName: "Nom du Projet",
+        lblMode: "Mode",
+        lblCrewLayout: "Mise en Page de l'Équipe",
+        lblScrollSpeed: "Vitesse de Défilement (px/s)",
+        lblLineHeight: "Hauteur de Ligne",
+        lblEndMode: "Mode de Fin",
+        lblAutoFitText: "Ajustement Auto",
+        lblResolution: "Résolution",
+        lblSafetyArea: "Zone de Sécurité",
+        lblFps: "Fréquence d'Images (FPS)",
+        lblRenderMode: "Mode de Rendu",
+        lblMotionBlur: "Flou de Mouvement",
+        lblImageQuality: "Qualité d'Image",
+        lblGammaControl: "Anti-aliasing des Bords / Gamma",
+        lblFontFamily: "Famille de Police",
+        lblFontStyle: "Style de Police",
+        lblBaseSize: "Taille de Base (px)",
+        lblJobSize: "Taille du Rôle (px)",
+        lblJobColor: "Couleur du Rôle",
+        lblNameSize: "Taille du Nom (px)",
+        lblNameColor: "Couleur du Nom",
+        lblSponsorSize: "Taille du Sponsor (px)",
+        lblSponsorColor: "Couleur du Sponsor",
+        lblOtherSize: "Taille d'Autre (px)",
+        lblOtherColor: "Couleur d'Autre",
+        lblLogoSize: "Hauteur Max du Logo (px)",
+        lblPreviewBg: "Fond de l'Aperçu",
+        lblExportBgType: "Fond de l'Exportation",
+        lblCsvIn: "Téléverser CSV (Rôle, Nom, Espacement)",
+        lblExcelData: "Coller depuis Excel (Rôle [Tab] Nom [Tab] Espacement)",
+        colJob: "Rôle / Fonction",
+        colName: "Nom",
+        colSpace: "Espacement (px)",
+        colLabel: "Étiquette",
+        colContent: "Contenu",
+        btnAddCrew: "+ Ajouter Ligne",
+        btnAddTier: "+ Ajouter Niveau",
+        btnAddOther: "+ Ajouter Ligne",
+        btnExport: "⬇ EXPORTER LE FICHIER",
+        btnClear: "🗑 Tout Effacer",
+        btnImportPaste: "↑ Importer les Données Collées",
+        btnPreview: "👁 Aperçu",
+        btnClosePreview: "✕ Fermer l'Aperçu",
+        optMaster: "MODÈLE MAÎTRE",
+        optCopy: "NOUVELLE COPIE",
+        optCenter: "Tout Centrer (Classique)",
+        optSplit: "Deux Colonnes (Cinéma)",
+        optLeft: "Aligner à gauche (Vertical)",
+        optRight: "Aligner à droite (Vertical)",
+        optTop: "Aligner en haut (Horizontal)",
+        optBottom: "Aligner en bas (Horizontal)",
+        optScrollOut: "Défiler vers l'Extérieur",
+        optLoop: "Boucle Infinie",
+        optCinema: "Fondu Cinéma",
+        optOff: "Pas d'ajustement",
+        optShrink: "Réduire le Texte",
+        optScale: "Échelle Horizontale (Scale X)",
+        optSafeOff: "Désactivé",
+        optFpsVsync: "(V-Sync Temps Réel)",
+        optGpu: "Accéléré par GPU",
+        optBalanced: "Équilibré",
+        optSafe: "Compatibilité Sécurisée",
+        optGammaStandard: "Lisse (Standard)",
+        optGammaLinear: "Gamma Linéaire (Enlever bordure noire)",
+        optGammaSubpixel: "Net (Subpixel)",
+        optBgTransparent: "Transparent (vMix/OBS)",
+        optBgSolid: "Couleur Unie",
+        optRegular: "Régulier",
+        optBold: "Gras",
+        optItalic: "Italique",
+        optBoldItalic: "Gras Italique",
+        plcProjectName: "Nom du projet...",
+        plcExcel: "Collez les données Excel ici...",
+        plcJob: "Rôle / Fonction",
+        plcName: "Nom",
+        plcTierTitle: "Nom du Niveau (ex: Sponsor Or)",
+        previewText: "Jean Dupont — Réalisateur",
+        confirmDeleteRow: "Supprimer cette ligne ?",
+        confirmDeleteTier: "Supprimer ce niveau de sponsoring ?",
+        confirmDeleteLogo: "Supprimer ce logo ?",
+        confirmClearAll: "Effacer toutes les données ? Cette action est irréversible.",
+        toastRestored: "✓ Dernières données sauvegardées restaurées",
+        toastImportedCsv: "{count} lignes importées depuis CSV",
+        toastImportedExcel: "{count} lignes importées",
+        toastClearAll: "Données effacées d'IndexedDB",
+        toastExportSuccess: "✓ Fichier exporté avec succès !",
+        toastImageError: "Impossible de lire l'image",
+        loaderBranding: "Défilement vMix | Espace: Lecture/Pause | R: Recommencer | Haut/Bas: Vitesse | S: Zone de Sécurité | ESC: Arrêt d'Urgence",
+        lblScrollDir: "Direction de Défilement",
+        optScrollDirVertical: "Vertical (Bas en Haut)",
+        optScrollDirL2R: "Horizontal (Gauche à Droite)",
+        optScrollDirR2L: "Horizontal (Droite à Gauche)",
+        lblJobNameGap: "Espacement Rôle & Nom (px)",
+        lblRowGap: "Espacement entre les lignes (px)",
+        lblNameOnlyGap: "Espacement de Nom seul (px)"
+      },
+      ja: {
+        appTitle: "vMix クレジットロールビルダー",
+        appSubtitle: "放送用スクロールジェネレーター · vietka.tv",
+        secProjectLayout: "プロジェクト＆レイアウト",
+        secGeneralSettings: "一般設定",
+        secPerformanceRender: "パフォーマンス＆レンダー",
+        secFontSettings: "フォント設定",
+        secColorSize: "カラー＆サイズ設定",
+        secImportData: "データインポート",
+        secCrewStaff: "スタッフ＆キャスト",
+        secSponsorship: "スポンサーグループ",
+        secOtherItems: "その他の項目",
+        lblProjectName: "プロジェクト名",
+        lblMode: "モード",
+        lblCrewLayout: "レイアウト",
+        lblScrollSpeed: "スクロール速度 (px/s)",
+        lblLineHeight: "行の高さ",
+        lblEndMode: "終了モード",
+        lblAutoFitText: "長いテキストの自動調整",
+        lblResolution: "解像度",
+        lblSafetyArea: "セーフティエリア",
+        lblFps: "フレームレート (FPS)",
+        lblRenderMode: "レンダーモード",
+        lblMotionBlur: "モーションブラー",
+        lblImageQuality: "画像品質",
+        lblGammaControl: "エッジ補正 / ガンマ",
+        lblFontFamily: "フォントファミリー",
+        lblFontStyle: "フォントスタイル",
+        lblBaseSize: "基準サイズ (px)",
+        lblJobSize: "役職サイズ (px)",
+        lblJobColor: "役職のカラー",
+        lblNameSize: "名前サイズ (px)",
+        lblNameColor: "名前のカラー",
+        lblSponsorSize: "スポンサーサイズ (px)",
+        lblSponsorColor: "スポンサーのカラー",
+        lblOtherSize: "その他サイズ (px)",
+        lblOtherColor: "その他のカラー",
+        lblLogoSize: "ロゴ最大高さ (px)",
+        lblPreviewBg: "プレビュー背景",
+        lblExportBgType: "出力背景タイプ",
+        lblCsvIn: "CSVアップロード (役職, 名前, 間隔)",
+        lblExcelData: "Excelから貼り付け (役職 [Tab] 名前 [Tab] 間隔)",
+        colJob: "役職 / 役割",
+        colName: "名前",
+        colSpace: "間隔 (px)",
+        colLabel: "ラベル",
+        colContent: "コンテンツ",
+        btnAddCrew: "+ 行を追加",
+        btnAddTier: "+ スポンサー追加",
+        btnAddOther: "+ 行を追加",
+        btnExport: "⬇ ファイルを出力",
+        btnClear: "🗑 全て削除",
+        btnImportPaste: "↑ データをインポート",
+        btnPreview: "👁 プレビュー",
+        btnClosePreview: "✕ プレビューを閉じる",
+        optMaster: "マスターテンプレート",
+        optCopy: "新規コピー",
+        optCenter: "全体中央揃え (クラシック)",
+        optSplit: "2列分割 (シネマ)",
+        optLeft: "左寄せ (垂直スクロール)",
+        optRight: "右寄せ (垂直スクロール)",
+        optTop: "上端寄せ (水平スクロール)",
+        optBottom: "下端寄せ (水平スクロール)",
+        optScrollOut: "スクロールアウト",
+        optLoop: "無限ループ",
+        optCinema: "シネマフェード",
+        optOff: "調整なし (自動折り返し)",
+        optShrink: "フォント縮小 (Shrink)",
+        optScale: "横方向圧縮 (Scale X)",
+        optSafeOff: "非表示",
+        optFpsVsync: "(V-Sync リアルタイム)",
+        optGpu: "GPUアクセラレーション",
+        optBalanced: "バランス",
+        optSafe: "互換性セーフ",
+        optGammaStandard: "滑らか (標準)",
+        optGammaLinear: "リニアガンマ (黒縁を消去)",
+        optGammaSubpixel: "シャープ (サブピクセル)",
+        optBgTransparent: "透過 (vMix/OBS用)",
+        optBgSolid: "ソリッドカラー",
+        optRegular: "標準",
+        optBold: "太字",
+        optItalic: "斜体",
+        optBoldItalic: "太字斜体",
+        plcProjectName: "プロジェクト名を入力...",
+        plcExcel: "Excelデータをここに貼り付けてください...",
+        plcJob: "役職 / 役割",
+        plcName: "名前",
+        plcTierTitle: "グループ名 (例: ゴールドスポンサー)",
+        previewText: "山田 太郎 — ディレクター",
+        confirmDeleteRow: "この行を削除しますか？",
+        confirmDeleteTier: "このスポンサーグループを削除しますか？",
+        confirmDeleteLogo: "このロゴを削除しますか？",
+        confirmClearAll: "すべてのデータを削除しますか？この操作は取り消せません。",
+        toastRestored: "✓ 保存されたデータを復元しました",
+        toastImportedCsv: "CSVから {count} 行インポートしました",
+        toastImportedExcel: "{count} 行インポートしました",
+        toastClearAll: "IndexedDBからすべてのデータを消去しました",
+        toastExportSuccess: "✓ ファイルを出力しました！",
+        toastImageError: "画像を読み込めませんでした",
+        loaderBranding: "vMixクレジット | スペース: 再生/一時停止 | R: リスタート | ↑/↓: 速度調整 | S: 安全エリア | ESC: 緊急停止",
+        lblScrollDir: "スクロール方向",
+        optScrollDirVertical: "垂直 (下から上)",
+        optScrollDirL2R: "水平 (左から右)",
+        optScrollDirR2L: "水平 (右から左)",
+        lblJobNameGap: "役職と名前の間隔 (px)",
+        lblRowGap: "行間の間隔 (px)",
+        lblNameOnlyGap: "名前のみの間隔 (px)"
+      },
+      zh: {
+        appTitle: "vMix 演职人员表滚动生成器",
+        appSubtitle: "广播级滚动字样生成工具 · VietKA.TV",
+        secProjectLayout: "项目与布局",
+        secGeneralSettings: "通用设置",
+        secPerformanceRender: "性能与渲染",
+        secFontSettings: "字体设置",
+        secColorSize: "颜色与大小设置",
+        secImportData: "导入数据",
+        secCrewStaff: "演职人员表",
+        secSponsorship: "赞助商分组",
+        secOtherItems: "其他项目",
+        lblProjectName: "项目名称",
+        lblMode: "模式",
+        lblCrewLayout: "人员表布局",
+        lblScrollSpeed: "滚动速度 (px/s)",
+        lblLineHeight: "行高",
+        lblEndMode: "结束模式",
+        lblAutoFitText: "长文本自动调整",
+        lblResolution: "分辨率",
+        lblSafetyArea: "安全区域",
+        lblFps: "刷新率 (FPS)",
+        lblRenderMode: "渲染模式",
+        lblMotionBlur: "动态模糊",
+        lblImageQuality: "图片质量",
+        lblGammaControl: "边缘抗锯齿 / 伽马",
+        lblFontFamily: "字体族",
+        lblFontStyle: "字体样式",
+        lblBaseSize: "基础字号 (px)",
+        lblJobSize: "职务字号 (px)",
+        lblJobColor: "职务颜色",
+        lblNameSize: "名字字号 (px)",
+        lblNameColor: "名字颜色",
+        lblSponsorSize: "赞助商字号 (px)",
+        lblSponsorColor: "赞助商颜色",
+        lblOtherSize: "其他字号 (px)",
+        lblOtherColor: "其他颜色",
+        lblLogoSize: "Logo最大高度 (px)",
+        lblPreviewBg: "预览背景",
+        lblExportBgType: "导出背景类型",
+        lblCsvIn: "上传 CSV (职务, 名字, 间距)",
+        lblExcelData: "从 Excel 粘贴 (职务 [Tab] 名字 [Tab] 间距)",
+        colJob: "职务 / 角色",
+        colName: "名字",
+        colSpace: "间距 (px)",
+        colLabel: "标签",
+        colContent: "内容",
+        btnAddCrew: "+ 添加一行",
+        btnAddTier: "+ 添加分组",
+        btnAddOther: "+ 添加一行",
+        btnExport: "⬇ 导出文件",
+        btnClear: "🗑 清空全部",
+        btnImportPaste: "↑ 导入粘贴的数据",
+        btnPreview: "👁 在线预览",
+        btnClosePreview: "✕ 关闭预览",
+        optMaster: "主模板",
+        optCopy: "新建副本",
+        optCenter: "居中对齐 (经典)",
+        optSplit: "分两列 (电影级)",
+        optLeft: "左对齐 (垂直滚动)",
+        optRight: "右对齐 (垂直滚动)",
+        optTop: "顶端对齐 (水平滚动)",
+        optBottom: "底端对齐 (水平滚动)",
+        optScrollOut: "滚动至屏外",
+        optLoop: "无限循环",
+        optCinema: "电影级淡出",
+        optOff: "不缩放 (自动换行)",
+        optShrink: "字号缩小 (Shrink)",
+        optScale: "横向压缩 (Scale X)",
+        optSafeOff: "关闭",
+        optFpsVsync: "(V-Sync 实时同步)",
+        optGpu: "GPU 硬件加速",
+        optBalanced: "平衡模式",
+        optSafe: "安全兼容模式",
+        optGammaStandard: "平滑 (标准)",
+        optGammaLinear: "线性伽马 (消除黑边)",
+        optGammaSubpixel: "清晰 (子像素级)",
+        optBgTransparent: "透明背景 (vMix/OBS)",
+        optBgSolid: "纯色背景",
+        optRegular: "常规",
+        optBold: "粗体",
+        optItalic: "斜体",
+        optBoldItalic: "粗斜体",
+        plcProjectName: "请输入项目名称...",
+        plcExcel: "在此粘贴 Excel 数据...",
+        plcJob: "职务 / 角色",
+        plcName: "名字",
+        plcTierTitle: "赞助商分组名 (例：黄金赞助商)",
+        previewText: "张三 — 导演",
+        confirmDeleteRow: "确认删除此行吗？",
+        confirmDeleteTier: "确认删除整个赞助商分组吗？",
+        confirmDeleteLogo: "确认删除此 Logo 吗？",
+        confirmClearAll: "确认清空所有数据吗？此操作无法撤销。",
+        toastRestored: "✓ 已恢复最后保存的数据",
+        toastImportedCsv: "已从 CSV 导入 {count} 行数据",
+        toastImportedExcel: "已成功导入 {count} 行",
+        toastClearAll: "已从 IndexedDB 中清空所有数据",
+        toastExportSuccess: "✓ 导出成功！",
+        toastImageError: "图片读取失败",
+        loaderBranding: "vMix字幕滚动 | 空格: 播放/暂停 | R: 重新启动 | 上/下键: 速度 | S: 安全区 | ESC: 紧急停止",
+        lblScrollDir: "滚动方向",
+        optScrollDirVertical: "垂直 (自下而上)",
+        optScrollDirL2R: "水平 (自左向右)",
+        optScrollDirR2L: "水平 (自右向左)",
+        lblJobNameGap: "职务与姓名间距 (px)",
+        lblRowGap: "行与行之间的间距 (px)",
+        lblNameOnlyGap: "仅姓名行间距 (px)"
+      }
+    };
+
+    let currentLang = 'vi';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const dict = translations[lang];
+      if (!dict) return;
+
+      // Update text contents
+      document.querySelectorAll('[data-translate]').forEach(el => {
+        const key = el.getAttribute('data-translate');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Update placeholders
+      document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-translate-placeholder');
+        if (dict[key]) {
+          el.placeholder = dict[key];
+        }
+      });
+
+      // Update current dynamically created inputs' placeholders
+      document.querySelectorAll('#crewList .item-row, #otherList .item-row').forEach(row => {
+        const jobIn = row.querySelector('[data-field="job"]');
+        const nameIn = row.querySelector('[data-field="name"]');
+        if (jobIn) jobIn.placeholder = dict.plcJob;
+        if (nameIn) nameIn.placeholder = dict.plcName;
+      });
+
+      document.querySelectorAll('.tier-block').forEach(t => {
+        const titleIn = t.querySelector('.tier-title');
+        const spaceIn = t.querySelector('.tier-space');
+        if (titleIn) titleIn.placeholder = dict.plcTierTitle;
+        if (spaceIn) spaceIn.placeholder = dict.colSpace;
+      });
+    }
+
+    function getMsg(key) {
+      return translations[currentLang][key] || key;
+    }
+
+    /* ── STEALTH ENVIRONMENT CHECK (DRM) ── */
+    const _chkSys = () => {
+      return true; // Bypass DRM check for web deployment compatibility
+      try {
+        const h = window.location.hostname;
+        const pr = window.location.protocol;
+
+        // If run locally (file:// protocol)
+        if (pr === '\x66\x69\x6c\x65\x3a') {
+          // If the saved marker is present, it is a copycat save from online
+          if (document.getElementById('\x76\x6b\x2d\x73\x61\x76\x65\x64\x2d\x6d\x61\x72\x6b\x65\x72')) {
+            return false;
+          }
+          return true;
+        }
+
+        // If running online
+        if (h) {
+          if (h === '\x6c\x6f\x63\x61\x6c\x68\x6f\x73\x74' || h === '\x31\x32\x37\x2e\x30\x2e\x30\x2e\x31' || h.endsWith('\x76\x69\x65\x74\x6b\x61\x2e\x74\x76') || h.endsWith('tenmienmoi')) {
+              // Add the saved marker dynamically
+            if (document.head && !document.getElementById('\x76\x6b\x2d\x73\x61\x76\x65\x64\x2d\x6d\x61\x72\x6b\x65\x72')) {
+              const meta = document.createElement('\x6d\x65\x74\x61');
+              meta.id = '\x76\x6b\x2d\x73\x61\x76\x65\x64\x2d\x6d\x61\x72\x6b\x65\x72';
+              document.head.appendChild(meta);
+            }
+            return true;
+          }
+        }
+        return false;
+      } catch (err) {
+        return false;
+      }
+    };
+
+    const isAuthorized = _chkSys();
+
+    // If not authorized, apply visual deformation to the builder UI and block devtools
+    if (!isAuthorized) {
+      // DevTools Freeze (Anti-Debugger statement loop)
+      setInterval(function () {
+        try {
+          (function () {
+            return false;
+          }["constructor"]("debu" + "gger")["call"]());
+        } catch (e) { }
+      }, 150);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.classList.add('stolen-mode');
+        const style = document.createElement('style');
+        style.textContent = `
+      .stolen-mode {
+        transform: rotate(0.4deg) skewX(-0.5deg) !important;
+        filter: sepia(30%) contrast(105%) !important;
+      }
+      .stolen-mode input, .stolen-mode select, .stolen-mode textarea {
+        transform: rotate(-0.5deg) skewX(1deg) !important;
+        border-color: #ff4757 !important;
+      }
+      .stolen-mode .badge-blue {
+        background: #3d0a12 !important;
+        color: #ff4757 !important;
+        border-color: rgba(255,71,87,0.3) !important;
+      }
+    `;
+        document.head.appendChild(style);
+      });
+    }
+
+    /* ── UTILS ── */
+    const qs = id => document.getElementById(id);
+
+    function showToast(msg, ok) {
+      const t = qs('toast');
+      t.textContent = msg;
+      t.style.background = ok === false ? '#ff4757' : '#00e5a0';
+      t.style.color = ok === false ? '#fff' : '#001a10';
+      t.style.border = ok === false ? '1px solid rgba(255,71,87,0.5)' : '1px solid rgba(0,229,160,0.5)';
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function sanitizeXSS(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/<[^>]*>/g, '')
+        .replace(/[&<>"']/g, function (m) {
+          return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+          }[m];
+        });
+    }
+
+    function isValidHex(v) { return /^#[0-9A-Fa-f]{6}$/.test(v); }
+
+    /* ── COLOR SYNC ── */
+    function syncColorPair(cId, hId) {
+      qs(cId).addEventListener('input', function () { qs(hId).value = this.value; previewFont(); });
+      qs(hId).addEventListener('input', function () {
+        const v = this.value.trim();
+        if (isValidHex(v)) { qs(cId).value = v; previewFont(); }
+      });
+    }
+    ['jobColor', 'nameColor', 'sponsorColor', 'otherColor', 'previewBg'].forEach(id => {
+      syncColorPair(id, id + 'Hex');
+    });
+
+    /* ── FONT PREVIEW ── */
+    const _gfLoaded = new Set();
+    function previewFont() {
+      const pv = qs('fontPreview');
+      if (!pv) return;
+      const fontRaw = qs('fontSelect').value;
+      const isGF = fontRaw.startsWith('gf:');
+      const fontName = isGF ? fontRaw.slice(3) : fontRaw;
+      const fontCSS = isGF ? "'" + fontName + "'" : fontRaw;
+
+      if (isGF && !_gfLoaded.has(fontName)) {
+        const gfSlug = qs('fontSelect').selectedOptions[0].dataset.gf || fontName.replace(/ /g, '+');
+        const link = Object.assign(document.createElement('link'), {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=' + gfSlug + '&display=block'
+        });
+        document.head.appendChild(link);
+        _gfLoaded.add(fontName);
+      }
+
+      const span = pv.querySelector('span');
+      const w = qs('fontWeight').value;
+      if (span) {
+        Object.assign(span.style, {
+          fontFamily: fontCSS,
+          fontSize: qs('fontSize').value + 'px',
+          color: qs('nameColor').value,
+          lineHeight: qs('lineHeight').value,
+          fontWeight: w.includes('bold') ? 'bold' : 'normal',
+          fontStyle: w.includes('italic') ? 'italic' : 'normal',
+        });
+      }
+      pv.style.background = qs('previewBg').value;
+    }
+
+    /* ── ADD CREW ROW ── */
+    function addCrewRow(listId, job, name, space) {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+
+      const make = (field, placeholder, value) => {
+        const el = document.createElement('input');
+        el.type = 'text';
+        el.setAttribute('data-field', field);
+        el.placeholder = placeholder;
+        el.value = value || '';
+        return el;
+      };
+
+      const iJob = make('job', getMsg('plcJob'), job);
+      const iName = make('name', getMsg('plcName'), name);
+      const iSpace = make('space', '10', space);
+      iSpace.type = 'number';
+      iSpace.min = '0';
+      iSpace.max = '999';
+
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-danger';
+      btn.textContent = '✕';
+      btn.onclick = () => {
+        if (confirm(getMsg('confirmDeleteRow'))) {
+          row.remove();
+          setTimeout(saveState, 50);
+        }
+      };
+
+      row.append(iJob, iSpace, iName, btn);
+      qs(listId).appendChild(row);
+    }
+
+    /* ── ADD TIER ── */
+    function addTier(title, space) {
+      const div = document.createElement('div');
+      div.className = 'tier-block';
+      div.innerHTML = `
+<div class="tier-header">
+  <input type="text" class="tier-title" placeholder="${getMsg('plcTierTitle')}">
+  <input type="number" class="tier-space" placeholder="20" min="0" max="999">
+  <button class="btn btn-outline btn-add-logo">+ Logo</button>
+  <button class="btn btn-danger" data-action="del">✕</button>
+</div>
+<div class="logo-grid"></div>`;
+      if (title) div.querySelector('.tier-title').value = title;
+      if (space !== undefined) div.querySelector('.tier-space').value = space;
+
+      div.querySelector('.btn-add-logo').onclick = function () {
+        triggerLogoUpload(this);
+      };
+
+      div.querySelector('[data-action="del"]').onclick = () => {
+        if (confirm(getMsg('confirmDeleteTier'))) {
+          div.remove();
+          setTimeout(saveState, 50);
+        }
+      };
+      qs('tierList').appendChild(div);
+      setTimeout(saveState, 50);
+    }
+
+    /* ── LOGO UPLOAD ── */
+    function triggerLogoUpload(btn) {
+      const input = Object.assign(document.createElement('input'), {
+        type: 'file', accept: 'image/*', multiple: true
+      });
+      input.onchange = function () {
+        Array.from(this.files).forEach(f => compressImage(f, d => addLogoToTier(btn.closest('.tier-block'), d)));
+      };
+      input.click();
+    }
+
+    function addLogoToTier(tierBlock, dataUrl) {
+      const wrap = document.createElement('div');
+      wrap.className = 'logo-item';
+      const img = Object.assign(document.createElement('img'), {
+        src: dataUrl, className: 'logo-data'
+      });
+      img.dataset.src = dataUrl;
+      const rm = document.createElement('button');
+      rm.className = 'remove-logo'; rm.textContent = '✕'; rm.title = 'Xoá logo';
+      rm.onclick = () => { if (confirm(getMsg('confirmDeleteLogo'))) { wrap.remove(); setTimeout(saveState, 50); } };
+      wrap.append(img, rm);
+      tierBlock.querySelector('.logo-grid').appendChild(wrap);
+      setTimeout(saveState, 50);
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxH = 220;
+          const ratio = Math.min(1, maxH / img.height);
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const q = parseFloat(qs('imageQuality').value);
+          let d;
+          try {
+            d = canvas.toDataURL('image/webp', q);
+            if (d.startsWith('data:image/png')) d = canvas.toDataURL('image/jpeg', q);
+          } catch (err) { d = canvas.toDataURL('image/png'); }
+          callback(d);
+        };
+        img.onerror = () => showToast(getMsg('toastImageError'), false);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ══════════════════════════════════════════════════
+        STATE SAVE / RESTORE  —  IndexedDB
+    ══════════════════════════════════════════════════ */
+    const IDB_NAME = 'vmix_builder_db';
+    const IDB_VER = 1;
+    const IDB_STORE = 'vmix_store';
+    const IDB_KEY = 'state_v6';
+
+    let _db = null;
+    let _saveTimer = null;
+    let _userCleared = false;
+
+    function setSaveStatus(status) {
+      const badge = qs('saveStatus');
+      const dot = qs('saveStatusDot');
+      if (!badge || !dot) return;
+
+      badge.style.display = '';
+
+      if (status === 'saving') {
+        badge.className = 'badge badge-blue';
+        badge.innerHTML = '<span class="badge-dot" id="saveStatusDot" style="animation: pulse 1s infinite;"></span>Saving...';
+      } else if (status === 'saved') {
+        badge.className = 'badge badge-green';
+        badge.innerHTML = '<span class="badge-dot" id="saveStatusDot"></span>Saved';
+        setTimeout(() => {
+          if (qs('saveStatus').textContent === 'Saved') {
+            qs('saveStatus').style.display = 'none';
+          }
+        }, 1500);
+      } else {
+        badge.className = 'badge badge-danger';
+        badge.innerHTML = '<span class="badge-dot" id="saveStatusDot"></span>Error';
+      }
+    }
+
+    function openDB() {
+      if (_db) return Promise.resolve(_db);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VER);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = e => { _db = e.target.result; resolve(_db); };
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    function idbSet(key, value) {
+      return openDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const req = tx.objectStore(IDB_STORE).put(value, key);
+        req.onsuccess = () => resolve();
+        req.onerror = e => reject(e.target.error);
+      }));
+    }
+
+    function idbGet(key) {
+      return openDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = e => resolve(e.target.result !== undefined ? e.target.result : null);
+        req.onerror = e => reject(e.target.error);
+      }));
+    }
+
+    function idbDel(key) {
+      return openDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const req = tx.objectStore(IDB_STORE).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = e => reject(e.target.error);
+      }));
+    }
+
+    function cleanupOldData() {
+      openDB().then(db => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.getAllKeys();
+        req.onsuccess = e => {
+          const keys = e.target.result;
+          keys.forEach(k => {
+            if (k !== IDB_KEY && k !== IDB_KEY + '_logos') {
+              store.delete(k);
+            }
+          });
+        };
+      }).catch(() => { });
+    }
+
+    function collectState() {
+      const state = { v: 6, settings: {}, crew: [], tiers: [], other: [] };
+      [
+        'projectName', 'masterMode', 'crewLayout', 'scrollDir', 'scrollSpeed', 'lineHeight', 'endMode', 'autoFitText', 'safetyArea', 'fps', 'quality',
+        'renderMode', 'motionBlur', 'imageQuality', 'gammaControl', 'fontSelect', 'fontWeight', 'fontSize',
+        'jobSize', 'jobColor', 'jobColorHex', 'nameSize', 'nameColor', 'nameColorHex',
+        'sponsorSize', 'sponsorColor', 'sponsorColorHex', 'otherSize', 'otherColor', 'otherColorHex',
+        'logoSize', 'previewBg', 'previewBgHex', 'exportBgType', 'langSelect', 'rowGap', 'jobNameGap', 'nameOnlyGap'
+      ].forEach(id => { const el = qs(id); if (el) state.settings[id] = el.value; });
+
+      document.querySelectorAll('#crewList .item-row').forEach(r => {
+        state.crew.push({
+          job: r.querySelector('[data-field="job"]').value || '',
+          name: r.querySelector('[data-field="name"]').value || '',
+          space: r.querySelector('[data-field="space"]').value || ''
+        });
+      });
+
+      document.querySelectorAll('.tier-block').forEach((t) => {
+        state.tiers.push({
+          title: t.querySelector('.tier-title').value || '',
+          space: t.querySelector('.tier-space').value || '',
+          logoCount: t.querySelectorAll('.logo-data').length
+        });
+      });
+
+      document.querySelectorAll('#otherList .item-row').forEach(r => {
+        state.other.push({
+          job: r.querySelector('[data-field="job"]').value || '',
+          name: r.querySelector('[data-field="name"]').value || '',
+          space: r.querySelector('[data-field="space"]').value || ''
+        });
+      });
+      return state;
+    }
+
+    function collectLogos() {
+      const result = [];
+      document.querySelectorAll('.tier-block').forEach(t => {
+        const logos = [];
+        t.querySelectorAll('.logo-data').forEach(i => logos.push(i.dataset.src || i.src));
+        result.push(logos);
+      });
+      return result;
+    }
+
+    function saveState() {
+      if (_userCleared) return;
+      setSaveStatus('saving');
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(async () => {
+        try {
+          await idbSet(IDB_KEY, collectState());
+          await idbSet(IDB_KEY + '_logos', collectLogos());
+          setSaveStatus('saved');
+        } catch (e) {
+          console.warn('[vmix] IDB save error:', e);
+          setSaveStatus('error');
+        }
+      }, 400);
+    }
+
+    async function restoreState() {
+      let state, logos;
+      cleanupOldData();
+      try {
+        state = await idbGet(IDB_KEY);
+        logos = await idbGet(IDB_KEY + '_logos');
+      } catch (e) {
+        state = null; logos = null;
+      }
+
+      if (!state) { loadDemoData(); return; }
+
+      if (state.settings) {
+        Object.keys(state.settings).forEach(id => {
+          const el = qs(id);
+          if (el) el.value = state.settings[id];
+        });
+        if (state.settings.langSelect) {
+          applyLanguage(state.settings.langSelect);
+        }
+      }
+
+      qs('crewList').innerHTML = '';
+      if (state.crew) state.crew.forEach(r => addCrewRow('crewList', r.job, r.name, r.space));
+
+      qs('tierList').innerHTML = '';
+      if (state.tiers) state.tiers.forEach((t, ti) => {
+        addTier(t.title, t.space);
+        const block = qs('tierList').lastElementChild;
+        const tierLogos = (logos && logos[ti]) ? logos[ti] : [];
+        tierLogos.forEach(src => addLogoToTier(block, src));
+      });
+
+      qs('otherList').innerHTML = '';
+      if (state.other) state.other.forEach(r => addCrewRow('otherList', r.job, r.name, r.space));
+
+      previewFont();
+      showToast(getMsg('toastRestored'));
+    }
+
+    function loadDemoData() {
+      addCrewRow('crewList', 'Đạo diễn', 'Nguyễn Văn KA');
+      addCrewRow('crewList', 'Kỹ thuật âm thanh', 'Phạm Quỳnh Như');
+      addCrewRow('crewList', 'Quay phim', 'Trần Thị Bình');
+      addTier('Nhà tài trợ Kim Cương');
+      addCrewRow('otherList', 'Bản quyền hình ảnh', 'VietKA.TV');
+      previewFont();
+    }
+
+    /* ── AUTO SAVE & BUTTON BINDINGS ── */
+    document.addEventListener('input', saveState);
+    document.addEventListener('change', saveState);
+    document.addEventListener('input', previewFont);
+
+    window.addEventListener('beforeunload', () => {
+      if (_userCleared) return;
+      clearTimeout(_saveTimer);
+      try {
+        idbSet(IDB_KEY, collectState());
+        idbSet(IDB_KEY + '_logos', collectLogos());
+      } catch (e) { }
+    });
+
+    // Language change listener
+    qs('langSelect').addEventListener('change', function () {
+      applyLanguage(this.value);
+      saveState();
+    });
+
+    // Bind main layout buttons
+    qs('btn-preview').addEventListener('click', openLivePreview);
+    qs('btn-import-paste').addEventListener('click', importPasted);
+    qs('btn-add-crew').addEventListener('click', () => { addCrewRow('crewList', '', ''); saveState(); });
+    qs('btn-add-tier').addEventListener('click', () => { addTier(); saveState(); });
+    qs('btn-add-other').addEventListener('click', () => { addCrewRow('otherList', '', ''); saveState(); });
+    qs('btn-export').addEventListener('click', exportFile);
+    qs('btn-clear').addEventListener('click', clearAllData);
+    qs('closePreviewBtn').addEventListener('click', closeLivePreview);
+
+    restoreState();
+
+    /* ── CSV IMPORT ── */
+    qs('csvIn').addEventListener('change', function () {
+      if (!this.files.length) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const lines = e.target.result.split(/\r?\n/);
+        let count = 0;
+        lines.forEach(line => {
+          const cols = line.split(/[,;]/).map(col => col.replace(/^["']|["']$/g, '').trim());
+          if (cols.length >= 2 && (cols[0] || cols[1])) {
+            addCrewRow('crewList', sanitizeXSS(cols[0]), sanitizeXSS(cols[1]), sanitizeXSS(cols[2] || ''));
+            count++;
+          }
+        });
+        showToast(getMsg('toastImportedCsv').replace('{count}', count));
+        setTimeout(saveState, 50);
+      };
+      reader.readAsText(this.files[0], 'utf-8');
+      this.value = '';
+    });
+
+    function importPasted() {
+      const data = qs('excelData').value.trim();
+      if (!data) { showToast('Không có dữ liệu to import', false); return; }
+      let count = 0;
+      data.split(/\r?\n/).forEach(line => {
+        const cols = line.split('\t').map(col => col.trim());
+        if (cols.length >= 2 && (cols[0] || cols[1])) {
+          addCrewRow('crewList', sanitizeXSS(cols[0]), sanitizeXSS(cols[1]), sanitizeXSS(cols[2] || ''));
+          count++;
+        }
+      });
+      qs('excelData').value = '';
+      showToast(getMsg('toastImportedExcel').replace('{count}', count));
+      setTimeout(saveState, 50);
+    }
+
+    async function clearAllData() {
+      if (!confirm(getMsg('confirmClearAll'))) return;
+      _userCleared = true;
+      clearTimeout(_saveTimer);
+
+      try {
+        await idbDel(IDB_KEY);
+        await idbDel(IDB_KEY + '_logos');
+      } catch (e) { console.warn(e); }
+
+      document.querySelectorAll('.logo-data').forEach(img => {
+        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        img.src = '';
+      });
+
+      qs('crewList').innerHTML = '';
+      qs('tierList').innerHTML = '';
+      qs('otherList').innerHTML = '';
+      showToast(getMsg('toastClearAll'));
+
+      setTimeout(() => { _userCleared = false; }, 1000);
+    }
+
+    /* ── BROADCAST COMMAND SYNC ── */
+    function broadcastCommand(cmd) {
+      try {
+        localStorage.setItem('vk_credit_cmd', cmd);
+        setTimeout(() => localStorage.removeItem('vk_credit_cmd'), 50);
+      } catch (e) { }
+    }
+
+    /* ── GENERATE CORE HTML ── */
+    function buildTemplateCSS(cfg) {
+      const W = cfg.W, H = cfg.H;
+      const jobC = cfg.jobC, nameC = cfg.nameC, sponC = cfg.sponC, otherC = cfg.otherC;
+      const jobSz = cfg.jobSz, nameSz = cfg.nameSz, sponSz = cfg.sponSz, logoSz = cfg.logoSz, otherSz = cfg.otherSz;
+      const fontSize = cfg.fontSize, lh = cfg.lh;
+      const bgVal = cfg.bgVal;
+      const font = cfg.font, fwCSS = cfg.fwCSS, fsCSS = cfg.fsCSS;
+      const fontSmoothingCSS = cfg.fontSmoothingCSS, bodyFilterCSS = cfg.bodyFilterCSS;
+      const textShadowCSS = cfg.textShadowCSS;
+      const baseTransform = cfg.baseTransform;
+      const blurCSS = cfg.blurCSS, maskCSS = cfg.maskCSS;
+      const crewLayout = cfg.crewLayout;
+      const scrollDir = cfg.scrollDir;
+      const jobNameGap = cfg.jobNameGap !== undefined ? cfg.jobNameGap : 0;
+
+      let layoutCSS = '';
+      if (scrollDir && scrollDir.startsWith('horizontal')) {
+        const dirCSS = scrollDir === 'horizontal-l2r' ? 'row-reverse' : 'row';
+        let topCSS = '50%';
+        if (crewLayout === 'top') topCSS = '5%';
+        else if (crewLayout === 'bottom') topCSS = '95%';
+        layoutCSS = `
+#roll {
+  display: flex !important;
+  flex-direction: ${dirCSS} !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: none !important;
+  left: 0 !important;
+  top: ${topCSS} !important;
+  margin: 0 !important;
+  padding: 0 50px !important;
+  gap: 60px !important;
+}
+.crew-block, .sponsor-block, .other-block {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+.j {
+  color: ${jobC};
+  font-size: clamp(14px, ${((jobSz / H) * 100).toFixed(3)}vh, ${jobSz}px) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  opacity: 0.92;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline !important;
+  width: auto !important;
+  text-align: left !important;
+}
+.j::after {
+  content: " :";
+  margin-right: 4px;
+}
+.nm {
+  color: ${nameC};
+  font-size: clamp(18px, ${((nameSz / H) * 100).toFixed(3)}vh, ${nameSz}px) !important;
+  font-weight: 700;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline !important;
+  width: auto !important;
+  text-align: left !important;
+}
+.sponsor-title {
+  color: ${sponC};
+  font-size: clamp(16px, ${((sponSz / H) * 100).toFixed(3)}vh, ${sponSz}px) !important;
+  font-weight: 800;
+  margin: 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: inline !important;
+}
+.logo-wrap {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 20px !important;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+.logo {
+  max-height: ${logoSz}px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+.other-title {
+  color: ${otherC};
+  font-size: clamp(14px, ${((otherSz / H) * 100).toFixed(3)}vh, ${otherSz}px) !important;
+  font-weight: 700;
+  margin: 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: inline !important;
+}
+.other-title::after {
+  content: " :";
+  margin-right: 4px;
+}
+.other-block .nm {
+  color: #fff;
+  font-size: clamp(14px, ${((otherSz / H) * 100).toFixed(3)}vh, ${otherSz}px) !important;
+  display: inline !important;
+}`;
+      } else {
+        if (crewLayout === 'split') {
+          layoutCSS = ` .crew-block { display: flex; width: 100%; justify-content: center; align-items: baseline; }\n .j { text-align: right; width: 48%; padding-right: 4%; color:${jobC}; font-size:clamp(14px,${((jobSz / W) * 100).toFixed(3)}vw,${jobSz}px); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; opacity: 0.92; }\n .nm { text-align: left; width: 48%; padding-left: 4%; color:${nameC}; font-size:clamp(18px,${((nameSz / W) * 100).toFixed(3)}vw,${nameSz}px); font-weight: 700; }\n .crew-block.name-only { justify-content: center !important; }\n .crew-block.name-only .nm { text-align: center !important; width: 100% !important; padding: 0 4% !important; }`;
+        } else if (crewLayout === 'left') {
+          layoutCSS = ` .crew-block { display: flex; width: 100%; flex-direction: column; align-items: flex-start; line-height: 1.15 !important; }\n .j,.nm { text-align:left; width:100%; display:block; padding:0 4%; }\n .j { color:${jobC}; font-size:clamp(14px,${((jobSz / W) * 100).toFixed(3)}vw,${jobSz}px); margin-bottom:${jobNameGap}px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; opacity: 0.92; }\n .nm { color:${nameC}; font-size:clamp(18px,${((nameSz / W) * 100).toFixed(3)}vw,${nameSz}px); font-weight: 700; }\n .sponsor-block { align-items: flex-start !important; }\n .sponsor-title { text-align: left !important; padding: 0 4% !important; }\n .logo-wrap { justify-content: flex-start !important; padding: 0 4% !important; }\n .other-block { align-items: flex-start !important; }\n .other-title { text-align: left !important; padding: 0 4% !important; }\n .other-block .nm { text-align: left !important; padding: 0 4% !important; }`;
+        } else if (crewLayout === 'right') {
+          layoutCSS = ` .crew-block { display: flex; width: 100%; flex-direction: column; align-items: flex-end; line-height: 1.15 !important; }\n .j,.nm { text-align:right; width:100%; display:block; padding:0 4%; }\n .j { color:${jobC}; font-size:clamp(14px,${((jobSz / W) * 100).toFixed(3)}vw,${jobSz}px); margin-bottom:${jobNameGap}px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; opacity: 0.92; }\n .nm { color:${nameC}; font-size:clamp(18px,${((nameSz / W) * 100).toFixed(3)}vw,${nameSz}px); font-weight: 700; }\n .sponsor-block { align-items: flex-end !important; }\n .sponsor-title { text-align: right !important; padding: 0 4% !important; }\n .logo-wrap { justify-content: flex-end !important; padding: 0 4% !important; }\n .other-block { align-items: flex-end !important; }\n .other-title { text-align: right !important; padding: 0 4% !important; }\n .other-block .nm { text-align: right !important; padding: 0 4% !important; }`;
+        } else {
+          layoutCSS = ` .crew-block { display: flex; flex-direction: column; align-items: center; line-height: 1.15 !important; }\n .j,.nm { text-align:center; width:100%; display:block; padding:0 4%; }\n .j { color:${jobC}; font-size:clamp(14px,${((jobSz / W) * 100).toFixed(3)}vw,${jobSz}px); margin-bottom:${jobNameGap}px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; opacity: 0.92; }\n .nm { color:${nameC}; font-size:clamp(18px,${((nameSz / W) * 100).toFixed(3)}vw,${nameSz}px); font-weight: 700; }`;
+        }
+      }
+
+      let alignCSS = 'center';
+      if (crewLayout === 'left') alignCSS = 'flex-start';
+      else if (crewLayout === 'right') alignCSS = 'flex-end';
+
+      return `html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${bgVal};color:#fff;font-family:${font};font-weight:${fwCSS};font-style:${fsCSS};${fontSmoothingCSS}${bodyFilterCSS}}#stage{position:relative;width:100%;height:100%;overflow:hidden;box-sizing:border-box;background:transparent;contain:strict;transition:opacity 0.2s ease;${maskCSS}}#roll{position:absolute;left:50%;width:100%;max-width:${W}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:${alignCSS};font-size:${fontSize}px;line-height:${lh};contain:content;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;perspective:1000px;-webkit-perspective:1000px;${textShadowCSS}${baseTransform}${blurCSS}}${layoutCSS}.sponsor-block{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center}.sponsor-title{color:${sponC};font-size:clamp(16px,${((sponSz / W) * 100).toFixed(3)}vw,${sponSz}px);font-weight:800;margin-bottom:15px;text-transform:uppercase;letter-spacing:0.18em}.logo-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:30px;width:100%;max-width:90%}.logo{max-height:${logoSz}px;max-width:calc(100% / 3);object-fit:contain}.other-block{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.15 !important;}.other-title{color:${otherC};font-size:clamp(14px,${((otherSz / W) * 100).toFixed(3)}vw,${otherSz}px);font-weight:700;margin-bottom:1px;text-transform:uppercase;letter-spacing:0.12em}.other-block .nm{color:#fff;font-size:clamp(14px,${((otherSz / W) * 100).toFixed(3)}vw,${otherSz}px)}#loader{position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.7);color:#00e5a0;padding:6px 12px;border-radius:4px;font-size:11px;font-family:monospace;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none}body:hover #loader{opacity:1}#safe-area-overlay{position:fixed;inset:0;pointer-events:none;z-index:10000;display:none;box-sizing:border-box}#safe-area-overlay.safe-90{display:block;border:2px dashed rgba(255,71,87,0.45);margin:5%}#safe-area-overlay.safe-80{display:block;border:2px dashed rgba(77,159,255,0.45);margin:10%}`;
+    }
+
+    function buildTemplateJS(cfg) {
+      const speed = cfg.speed;
+      const endMode = cfg.endMode;
+      const renderModeVal = cfg.renderModeVal;
+      const autoRunFlag = cfg.autoRunFlag;
+      const autoFitMode = cfg.autoFitMode;
+      const safetyAreaMode = cfg.safetyAreaMode;
+      const loaderBrandingText = cfg.loaderBrandingText;
+      const scrollDir = cfg.scrollDir;
+
+      return `(function(){var loader=document.getElementById("loader");var stage=document.getElementById("stage");var roll=document.getElementById("roll");var speedPxPerSec=${speed};var mode="${endMode}";var VH=0,contentH=0;var animationPlayer=null;var isStarted=false;var renderType="${renderModeVal}";var autoRunFlag=${autoRunFlag};var autoFitMode="${autoFitMode}";var safetyAreaMode="${safetyAreaMode}";var scrollDir="${scrollDir}";var currentVal=0;var startVal=0;var endVal=0;var totalDistance=0;var duration=0;var isEmergencyHidden=false;
+
+// BROADCAST AUTOMATION - READ QUERY PARAMETERS
+try {
+  var urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has("autoplay") || urlParams.has("play")) {
+    var ap = urlParams.get("autoplay") || urlParams.get("play");
+    autoRunFlag = (ap !== "false" && ap !== "0");
+  }
+  if (urlParams.has("speed")) {
+    speedPxPerSec = parseInt(urlParams.get("speed")) || speedPxPerSec;
+  }
+  if (urlParams.has("loop")) {
+    var lp = urlParams.get("loop");
+    mode = (lp === "false" || lp === "0") ? "scrollout" : "loop";
+  }
+  if (urlParams.has("dir")) {
+    var d = urlParams.get("dir");
+    if (d === "vertical" || d === "horizontal-r2l" || d === "horizontal-l2r") {
+      scrollDir = d;
+    }
+  }
+  if (urlParams.has("safe")) {
+    var sf = urlParams.get("safe");
+    if (sf === "90" || sf === "80" || sf === "true" || sf === "1") {
+      safetyAreaMode = (sf === "80") ? "80" : "90";
+    } else {
+      safetyAreaMode = "off";
+    }
+  }
+} catch(e) {}
+
+// BROADCAST AUTOMATION - LOCALSTORAGE TAB SYNC COMMANDS
+window.addEventListener("storage", function(e) {
+  if (e.key === "vk_credit_cmd") {
+    var cmd = e.newValue;
+    if (cmd === "play") play();
+    else if (cmd === "pause") pause();
+    else if (cmd === "restart") restart();
+  }
+});
+
+function updateSafetyArea(){var overlay=document.getElementById("safe-area-overlay");if(!overlay)return;overlay.className="";if(safetyAreaMode==="90"){overlay.className="safe-90"}else if(safetyAreaMode==="80"){overlay.className="safe-80"}}
+function applyAutoFit(){if(autoFitMode==="off")return;var stageW=stage.offsetWidth||window.innerWidth;var items=roll.querySelectorAll(".j,.nm,.sponsor-title,.other-title");items.forEach(function(el){el.style.transform="none";el.style.fontSize="";el.style.display="inline-block";el.style.whiteSpace="nowrap";var originalFontSize=parseFloat(window.getComputedStyle(el).fontSize);var originalWidth=el.scrollWidth||el.offsetWidth;var maxW=stageW*0.9;
+if(originalWidth>maxW){var scale=maxW/originalWidth;if(autoFitMode==="shrink"){el.style.fontSize=(originalFontSize*scale)+"px"}else if(autoFitMode==="scale"){el.style.transform="scaleX("+scale+")";el.style.transformOrigin="center center"}}
+el.style.display=""})}
+
+function initAnimation(){applyAutoFit();updateSafetyArea();var stageW=stage.offsetWidth||window.innerWidth;var stageH=stage.offsetHeight||window.innerHeight;var contentW=roll.scrollWidth;var contentH=roll.scrollHeight;var isHorizontal=scrollDir.startsWith("horizontal");if(contentH<10)contentH=stageH*3;if(contentW<10)contentW=stageW*3;if(isHorizontal){if(scrollDir==="horizontal-r2l"){startVal=stageW;endVal=-contentW;}else{startVal=-contentW;endVal=stageW;}}else{startVal=stageH;endVal=-contentH;}totalDistance=Math.abs(startVal-endVal);duration=(totalDistance/speedPxPerSec)*1000;var initSuccess=false;
+if(renderType==="gpu"){try{if(typeof roll.animate==="function"){var keyframes=[];if(isHorizontal){keyframes=[{transform:"translate3d("+startVal+"px,-50%,0)"},{transform:"translate3d("+endVal+"px,-50%,0)"}];}else{keyframes=[{transform:"translate3d(-50%,"+startVal+"px,0)"},{transform:"translate3d(-50%,"+endVal+"px,0)"}];}var options={duration:duration,iterations:mode==="loop"?Infinity:1,fill:"forwards",easing:"linear"};animationPlayer=roll.animate(keyframes,options);animationPlayer.pause();initSuccess=true}else{throw new Error("Web Animations API not available")}}catch(e){console.warn("GPU render mode failed, falling back to CSS Keyframes:",e);renderType="balanced"}}
+if(renderType==="balanced"&&!initSuccess){try{var oldStyle=document.getElementById("balanced-anim-css");if(oldStyle)oldStyle.remove();var style=document.createElement("style");style.id="balanced-anim-css";if(isHorizontal){style.innerHTML="@keyframes r_anim { from { transform: translate3d("+startVal+"px,-50%,0); } to { transform: translate3d("+endVal+"px,-50%,0); } }";}else{style.innerHTML="@keyframes r_anim { from { transform: translate3d(-50%,"+startVal+"px,0); } to { transform: translate3d(-50%,"+endVal+"px,0); } }";}document.head.appendChild(style);roll.style.animation="r_anim "+duration+"ms linear "+(mode==="loop"?"infinite":"1")+" forwards";roll.style.animationPlayState="paused";animationPlayer={play:function(){roll.style.animationPlayState="running"},pause:function(){roll.style.animationPlayState="paused"},cancel:function(){roll.style.animation="none";void roll.offsetWidth;roll.style.animation="r_anim "+duration+"ms linear "+(mode==="loop"?"infinite":"1")+" forwards";roll.style.animationPlayState="paused"}};initSuccess=true}catch(e){console.warn("CSS Keyframes render mode failed, falling back to Compatibility Safe:",e);renderType="safe"}}
+if((renderType==="safe"||!initSuccess)){if(isHorizontal){roll.style.transform="translate3d("+startVal+"px,-50%,0)";}else{roll.style.transform="translate3d(-50%,"+startVal+"px,0)";}currentVal=startVal;var requestID=null;var lastTime=0;
+function animStep(timestamp){if(!isStarted)return;if(!lastTime)lastTime=timestamp;var dt=timestamp-lastTime;lastTime=timestamp;if(dt>100)dt=16.666;var speedDirection=(scrollDir==="horizontal-l2r")?1:-1;currentVal+=(speedPxPerSec*dt/1000)*speedDirection;var isFinished=false;if(speedDirection===1){if(currentVal>endVal)isFinished=true;}else{if(currentVal<endVal)isFinished=true;}if(isFinished){if(mode==="loop"){currentVal=startVal}else{currentVal=endVal;isStarted=false}}if(isHorizontal){roll.style.transform="translate3d("+currentVal.toFixed(2)+"px,-50%,0)";}else{roll.style.transform="translate3d(-50%,"+currentVal.toFixed(2)+"px,0)";}if(isStarted&&(!isFinished||mode==="loop")){requestID=requestAnimationFrame(animStep)}}
+animationPlayer={play:function(){if(isStarted)return;isStarted=true;lastTime=0;requestID=requestAnimationFrame(animStep)},pause:function(){isStarted=false;if(requestID){cancelAnimationFrame(requestID);requestID=null};lastTime=0},cancel:function(){isStarted=false;if(requestID){cancelAnimationFrame(requestID);requestID=null};lastTime=0;currentVal=startVal;if(isHorizontal){roll.style.transform="translate3d("+startVal+"px,-50%,0)";}else{roll.style.transform="translate3d(-50%,"+startVal+"px,0)";}}}}}
+
+function play(){if(!animationPlayer)return;isStarted=true;animationPlayer.play();if(loader)loader.textContent="PLAYING | Speed: "+speedPxPerSec+"px/s"}
+function pause(){if(!animationPlayer)return;isStarted=false;animationPlayer.pause();if(loader)loader.textContent="PAUSED | Speed: "+speedPxPerSec+"px/s"}
+function toggle(){if(isStarted){pause()}else{play()}}
+function restart(){if(!animationPlayer)return;pause();if(renderType==="gpu"){animationPlayer.currentTime=0}else{animationPlayer.cancel()}
+play()}
+
+window.addEventListener("resize",function(){var wasPlaying=isStarted;pause();initAnimation();if(wasPlaying)play()});document.addEventListener("keydown",function(e){if(e.code==="Space"){e.preventDefault();toggle()}
+if(e.code==="KeyR"){restart()}
+if(e.code==="Escape"){e.preventDefault();isEmergencyHidden=!isEmergencyHidden;stage.style.display=isEmergencyHidden?"none":"";stage.style.opacity=isEmergencyHidden?"0":"1";if(isEmergencyHidden){pause();if(loader)loader.textContent="EMERGENCY STOP | Press ESC to restore"}else{play()}}
+if(e.code==="KeyS"){e.preventDefault();if(safetyAreaMode==="off"){safetyAreaMode="90"}else if(safetyAreaMode==="90"){safetyAreaMode="80"}else{safetyAreaMode="off"}
+updateSafetyArea();if(loader){loader.textContent="Safety Area: "+(safetyAreaMode==="off"?"OFF":safetyAreaMode+"%");clearTimeout(loader._timer);loader._timer=setTimeout(function(){if(loader&&isStarted)loader.textContent="PLAYING | Speed: "+speedPxPerSec+"px/s";else if(loader)loader.textContent="PAUSED | Speed: "+speedPxPerSec+"px/s"},1200)}}
+if(e.code==="ArrowUp"){e.preventDefault();speedPxPerSec=Math.min(speedPxPerSec+10,1000);var pct=0;if(renderType==="gpu"&&animationPlayer){pct=(animationPlayer.currentTime||0)/duration}
+pause();initAnimation();if(renderType==="gpu"&&animationPlayer){animationPlayer.currentTime=pct*duration}
+play()}
+if(e.code==="ArrowDown"){e.preventDefault();speedPxPerSec=Math.max(speedPxPerSec-10,10);var pct=0;if(renderType==="gpu"&&animationPlayer){pct=(animationPlayer.currentTime||0)/duration}
+pause();initAnimation();if(renderType==="gpu"&&animationPlayer){animationPlayer.currentTime=pct*duration}
+play()}});setTimeout(function(){initAnimation();if(autoRunFlag){play()}else{if(loader)loader.textContent="READY | Press Space to Start"}},400)})();`;
+    }
+
+    function generateCoreHTML(autoRun) {
+      const speed = parseInt(qs('scrollSpeed').value) || 120;
+      const lh = parseFloat(qs('lineHeight').value) || 1.4;
+      const endMode = qs('endMode').value;
+      const motionBlur = qs('motionBlur').value;
+
+      const fontRaw = qs('fontSelect').value;
+      const isGF = fontRaw.startsWith('gf:');
+      const fontName = isGF ? fontRaw.slice(3) : fontRaw;
+      const font = isGF ? ("'" + fontName + "'") : fontRaw;
+      const sel = qs('fontSelect').selectedOptions[0];
+      const gfSlug = isGF ? ((sel && sel.dataset.gf) || fontName.replace(/ /g, '+')) : '';
+
+      const fw = qs('fontWeight').value;
+      const fwCSS = fw.includes('bold') ? 'bold' : 'normal';
+      const fsCSS = fw.includes('italic') ? 'italic' : 'normal';
+      const crewLayout = qs('crewLayout').value;
+      const scrollDir = qs('scrollDir').value || 'vertical';
+      const renderModeVal = qs('renderMode').value || 'gpu';
+      const autoFitMode = qs('autoFitText').value;
+      const exportBgType = qs('exportBgType').value;
+      const bgVal = exportBgType === 'solid' ? qs('previewBg').value : 'transparent';
+      const safetyAreaMode = qs('safetyArea').value;
+      const gammaControlVal = qs('gammaControl').value;
+
+      const fontSize = parseInt(qs('fontSize').value) || 32;
+      const jobSz = parseInt(qs('jobSize').value) || 32;
+      const nameSz = parseInt(qs('nameSize').value) || 44;
+      const sponSz = parseInt(qs('sponsorSize').value) || 38;
+      const logoSz = parseInt(qs('logoSize').value) || 180;
+      const otherSz = parseInt(qs('otherSize').value) || 30;
+
+      const jobC = qs('jobColor').value;
+      const nameC = qs('nameColor').value;
+      const sponC = qs('sponsorColor').value;
+      const otherC = qs('otherColor').value;
+
+      const quality = qs('quality').value;
+      const dims = quality.split('x').map(Number);
+      const W = dims[0], H = dims[1];
+      const rowGapVal = qs('rowGap').value.trim();
+      const rowGap = (rowGapVal !== '' && !isNaN(parseInt(rowGapVal))) ? parseInt(rowGapVal) : 10;
+      const jobNameGapVal = qs('jobNameGap').value.trim();
+      const jobNameGap = (jobNameGapVal !== '' && !isNaN(parseInt(jobNameGapVal))) ? parseInt(jobNameGapVal) : 0;
+      const nameOnlyGapVal = qs('nameOnlyGap').value.trim();
+      const nameOnlyGap = (nameOnlyGapVal !== '' && !isNaN(parseInt(nameOnlyGapVal))) ? parseInt(nameOnlyGapVal) : 10;
+
+      const crewBlocks = Array.from(document.querySelectorAll('#crewList .item-row')).map(r => {
+        const j = r.querySelector('[data-field="job"]').value.trim() || '';
+        const n = r.querySelector('[data-field="name"]').value.trim() || '';
+        const sVal = r.querySelector('[data-field="space"]').value.trim();
+        if (!j && !n) return '';
+        const isNameOnly = (j === '' && n !== '');
+        const defaultSpace = isNameOnly ? nameOnlyGap : rowGap;
+        const s = (sVal !== '' && !isNaN(parseInt(sVal))) ? parseInt(sVal) : defaultSpace;
+        const vhSpace = ((s / H) * 100).toFixed(3);
+        const blockClass = isNameOnly ? 'crew-block name-only' : 'crew-block';
+
+        return `\n<div class="${blockClass}" style="margin-bottom:${vhSpace}vh;">${j ? `<div class="j">${escHtml(j)}</div>` : ''}${n ? `<div class="nm">${escHtml(n)}</div>` : ''}</div>`;
+      }).join('');
+
+      const sponsorBlocks = Array.from(document.querySelectorAll('.tier-block')).map(t => {
+        const title = t.querySelector('.tier-title').value.trim() || '';
+        const sVal = t.querySelector('.tier-space').value.trim();
+        const logos = Array.from(t.querySelectorAll('.logo-data'));
+        if (!title && !logos.length) return '';
+        const tierVhSpace = ((20 / H) * 100).toFixed(3);
+        const logosHtml = logos.map(l => `\n <img class="logo" src="${escHtml(l.dataset.src || l.src)}" alt="logo">`).join('');
+
+        let titleStyle = '';
+        if (title && sVal !== '') {
+          const s = parseInt(sVal) || 0;
+          titleStyle = ` style="margin-bottom:${s}px;"`;
+        }
+
+        return `\n<div class="sponsor-block" style="margin-bottom:${tierVhSpace}vh;">${title ? `<div class="sponsor-title"${titleStyle}>${escHtml(title)}</div>` : ''}${logos.length ? `<div class="logo-wrap">${logosHtml}\n </div>` : ''}</div>`;
+      }).join('');
+
+      const otherBlocks = Array.from(document.querySelectorAll('#otherList .item-row')).map(r => {
+        const j = r.querySelector('[data-field="job"]').value.trim() || '';
+        const n = r.querySelector('[data-field="name"]').value.trim() || '';
+        const sVal = r.querySelector('[data-field="space"]').value.trim();
+        if (!j && !n) return '';
+        const isNameOnly = (j === '' && n !== '');
+        const defaultSpace = isNameOnly ? nameOnlyGap : rowGap;
+        const s = (sVal !== '' && !isNaN(parseInt(sVal))) ? parseInt(sVal) : defaultSpace;
+        const vhSpace = ((s / H) * 100).toFixed(3);
+        const blockClass = isNameOnly ? 'other-block name-only' : 'other-block';
+
+        return `\n<div class="${blockClass}" style="margin-bottom:${vhSpace}vh;">${j ? `<div class="other-title">${escHtml(j)}</div>` : ''}${n ? `<div class="nm">${escHtml(n)}</div>` : ''}</div>`;
+      }).join('');
+
+      const blockHtml = crewBlocks + sponsorBlocks + otherBlocks;
+      const blurCSS = motionBlur === 'low' ? 'filter:blur(0.5px);' : motionBlur === 'medium' ? 'filter:blur(1.2px);' : '';
+      const maskCSS = endMode === 'cinema' ? 'mask-image: linear-gradient(to bottom, transparent 0%, #fff 8vh, #fff 92vh, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #fff 8vh, #fff 92vh, transparent 100%);' : '';
+
+      let baseTransform = '';
+      if (scrollDir.startsWith('horizontal')) {
+        const startX = scrollDir === 'horizontal-r2l' ? '100vw' : '-100%';
+        if (renderModeVal === 'balanced') {
+          baseTransform = `transform:translate3d(${startX},-50%,0); will-change:transform; backface-visibility:hidden;`;
+        } else if (renderModeVal === 'safe') {
+          baseTransform = `transform:translate3d(${startX},-50%,0); will-change:transform;`;
+        } else {
+          baseTransform = `transform:translate3d(${startX},-50%,0); will-change:transform; backface-visibility:hidden; transform-style:preserve-3d;`;
+        }
+      } else {
+        if (renderModeVal === 'balanced') {
+          baseTransform = 'transform:translate3d(-50%,100vh,0); will-change:transform; backface-visibility:hidden;';
+        } else if (renderModeVal === 'safe') {
+          baseTransform = 'transform:translate3d(-50%,100vh,0); will-change:transform;';
+        } else {
+          baseTransform = 'transform:translate3d(-50%,100vh,0); will-change:transform; backface-visibility:hidden; transform-style:preserve-3d;';
+        }
+      }
+
+      let fontSmoothingCSS = '-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;';
+      let bodyFilterCSS = '';
+      let textShadowCSS = 'text-shadow: 0 2px 4px rgba(0,0,0,0.85);';
+
+      if (gammaControlVal === 'linear') {
+        fontSmoothingCSS = '-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeSpeed;';
+        bodyFilterCSS = 'filter: contrast(1.08) brightness(1.04);';
+        textShadowCSS = 'text-shadow: 0 0 1px rgba(0,0,0,0.01), 0 2px 4px rgba(0,0,0,0.85);';
+      } else if (gammaControlVal === 'subpixel') {
+        fontSmoothingCSS = '-webkit-font-smoothing: subpixel-antialiased; text-rendering: geometricPrecision;';
+        textShadowCSS = 'text-shadow: 0 1px 1px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.8);';
+      }
+
+      const gfLink = isGF ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=${gfSlug}&display=block" rel="stylesheet">` : '';
+      const loaderBrandingText = getMsg('loaderBranding');
+
+      let stolenDeformCSS = '';
+      if (!isAuthorized) {
+        stolenDeformCSS = `
+      #roll {
+        transform: translate3d(-50%,100vh,0) skewX(-15deg) rotate(4deg) !important;
+        filter: blur(1.5px) contrast(250%) !important;
+      }
+      #stage::before {
+        content: '⚠️ B\\u1ea2N QUY\\u1ec2N VI PH\\u1ea0M - VIETKA.TV';
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5vw;
+        font-weight: 900;
+        color: rgba(255, 71, 87, 0.25);
+        z-index: 999999;
+        transform: rotate(-25deg);
+        pointer-events: none;
+      }
+    `;
+      }
+
+      const cfg = {
+        W, H, jobC, nameC, sponC, otherC,
+        jobSz, nameSz, sponSz, logoSz, otherSz,
+        fontSize, lh, bgVal, font, fwCSS, fsCSS,
+        fontSmoothingCSS, bodyFilterCSS, textShadowCSS,
+        baseTransform, blurCSS, maskCSS, crewLayout,
+        speed, endMode, renderModeVal, autoRunFlag: autoRun ? 'true' : 'false',
+        autoFitMode, safetyAreaMode, loaderBrandingText, scrollDir, jobNameGap
+      };
+
+      const cssContent = buildTemplateCSS(cfg) + stolenDeformCSS;
+      const jsContent = buildTemplateJS(cfg);
+
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Credit Roll - Generated</title>${gfLink}<style>${cssContent}</style></head><body><div id="safe-area-overlay"></div><div id="loader">${loaderBrandingText}</div><div id="stage"><div id="roll">${blockHtml}</div></div><footer id="branding" style="display:none;position:fixed;bottom:12px;right:16px;font-size:10px;font-family:monospace;color:rgba(255,255,255,0.15);pointer-events:none;z-index:99999;letter-spacing:1px;">Credit Roll by VietKA TV</footer>\x3cscript>${jsContent}\x3c/script></body></html>`;
+    }
+
+    function openLivePreview() {
+      const overlay = qs('previewOverlay');
+      const container = qs('previewContainer');
+      overlay.style.display = 'flex';
+      container.innerHTML = '';
+      const html = generateCoreHTML(true);
+      const iframe = document.createElement('iframe');
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.style.background = 'transparent';
+      container.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document || iframe.contentDocument;
+      doc.open();
+      doc.write(html);
+      doc.close();
+
+      broadcastCommand('play');
+
+      const escHandler = function (e) {
+        if (e.key === 'Escape') {
+          closeLivePreview();
+          document.removeEventListener('keydown', escHandler);
+        }
+      };
+      document.addEventListener('keydown', escHandler);
+    }
+
+    function closeLivePreview() {
+      const overlay = qs('previewOverlay');
+      const container = qs('previewContainer');
+      overlay.style.display = 'none';
+      container.innerHTML = '';
+      broadcastCommand('pause');
+    }
+
+    function exportFile() {
+      const html = generateCoreHTML(true);
+      const projectName = qs('projectName').value.trim() || 'CreditRoll';
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = projectName + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(getMsg('toastExportSuccess'));
+    }
+
+    /* ════════════════════════════════════════════════════════
+     *  VIDEO ALPHA EXPORT  — Canvas 2D Native Renderer + WebM VP9
+     *
+     *  Pipeline (iframe-free — bypasses browser security block):
+     *  1. Parse all form data (crew, sponsors, other, fonts, colors)
+     *  2. Pre-load Google Fonts via FontFace API
+     *  3. Pre-load all sponsor logos as Image objects
+     *  4. Build an ordered list of "draw items" with pre-measured heights
+     *  5. Each rAF tick: clearRect → translate(scrollY) → drawItem() for each block
+     *  6. captureStream(fps) on canvas → MediaRecorder VP9 → .webm download
+     * ════════════════════════════════════════════════════════ */
+
+    let _vemRecorder = null;
+    let _vemChunks = [];
+    let _vemCancelled = false;
+    let _vemRafId = null;
+    let _vemCanvas = null;
+    let _vemCtx = null;
+
+    function openVideoExportModal() {
+      const modal = qs('videoExportModal');
+      modal.classList.add('open');
+      updateVemEstimate();
+      resetVemUI();
+    }
+
+    function closeVideoExportModal() {
+      cancelVideoExport();
+      const modal = qs('videoExportModal');
+      modal.classList.remove('open');
+    }
+
+    function updateVemEstimate() {
+      const speed = parseInt(qs('scrollSpeed').value) || 120;
+      const quality = qs('quality').value;
+      const dims = quality.split('x').map(Number);
+      const H = dims[1];
+      const estimatedContentH = H * 5;
+      const estimatedSec = Math.round((H + estimatedContentH) / speed);
+      const mm = String(Math.floor(estimatedSec / 60)).padStart(2, '0');
+      const ss = String(estimatedSec % 60).padStart(2, '0');
+      const vemRes = qs('vemResLimit').value.split('x').map(Number);
+      const actualW = Math.min(dims[0], vemRes[0]);
+      const actualH = Math.min(dims[1], vemRes[1]);
+      const fps = parseInt(qs('vemFps').value) || 30;
+      const bitrate = parseInt(qs('vemBitrate').value) || 20;
+      const estimateMB = Math.round((bitrate * estimatedSec) / 8);
+      qs('vemEstimate').innerHTML =
+        `⏱ Ước tính thời gian: <strong>~${mm}:${ss}</strong> &nbsp;|&nbsp; ` +
+        `Độ phân giải ghi: <strong>${actualW}×${actualH}</strong> &nbsp;|&nbsp; ` +
+        `FPS: <strong>${fps}</strong> &nbsp;|&nbsp; ` +
+        `Dung lượng ước tính: <strong>~${estimateMB} MB</strong><br>` +
+        `<span style="color:var(--text-dim);font-size:10px;">Render trực tiếp lên Canvas — không dùng iframe, không bị chặn bởi trình duyệt.</span>`;
+    }
+
+    function resetVemUI() {
+      qs('vemProgressWrap').classList.remove('active');
+      qs('vemProgressBar').style.width = '0%';
+      qs('vemStatusText').className = 'vem-status-text';
+      qs('vemStatusText').textContent = '';
+      qs('vemStartBtn').disabled = false;
+      qs('vemStartBtn').textContent = '🎬 Bắt đầu xuất video';
+    }
+
+    function setVemStatus(msg, type) {
+      const el = qs('vemStatusText');
+      el.textContent = msg;
+      el.className = 'vem-status-text' + (type ? ' ' + type : '');
+    }
+
+    function setVemProgress(pct) {
+      qs('vemProgressBar').style.width = Math.min(100, Math.round(pct)) + '%';
+    }
+
+    // ── Load a FontFace and add to document ──
+    async function vemLoadFont(fontFamily, gfSlug) {
+      if (!gfSlug) return;
+      try {
+        const url = `https://fonts.googleapis.com/css2?family=${gfSlug}&display=block`;
+        // Fetch the CSS then extract woff2 URLs and load each weight
+        const resp = await fetch(url);
+        if (!resp.ok) return;
+        const css = await resp.text();
+        const matches = [...css.matchAll(/font-weight:\s*(\d+)[^}]*src:\s*url\(([^)]+)\)\s*format\('woff2'\)/gs)];
+        const loads = matches.map(m => {
+          const weight = m[1];
+          const fontUrl = m[2];
+          const ff = new FontFace(fontFamily, `url(${fontUrl})`, { weight, style: 'normal' });
+          return ff.load().then(f => { document.fonts.add(f); }).catch(() => { });
+        });
+        await Promise.all(loads);
+      } catch (e) { }
+    }
+
+    // ── Preload an image and return HTMLImageElement ──
+    function vemLoadImage(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function startVideoExport() {
+      _vemCancelled = false;
+      _vemChunks = [];
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 1 — Parse export settings
+       * ───────────────────────────────────────────────────────── */
+      const speed = parseInt(qs('scrollSpeed').value) || 120;
+      const quality = qs('quality').value;
+      const srcDims = quality.split('x').map(Number);
+      const vemRes = qs('vemResLimit').value.split('x').map(Number);
+      const W = Math.min(srcDims[0], vemRes[0]);
+      const H = Math.min(srcDims[1], vemRes[1]);
+      const fps = parseInt(qs('vemFps').value) || 30;
+      const bitrateMbps = parseInt(qs('vemBitrate').value) || 20;
+      const codecPref = qs('vemCodec').value;
+      const projectName = qs('projectName').value.trim() || 'CreditRoll';
+      const frameDurMs = 1000 / fps;            // ms per frame (exact)
+      const INTRO_FRAMES = fps;                  // 1 s transparent lead-in
+      const OUTRO_FRAMES = fps;                  // 1 s transparent tail
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 2 — Codec / MediaRecorder support check
+       * ───────────────────────────────────────────────────────── */
+      const mimeOrder = [
+        `video/webm;codecs=${codecPref === 'vp9' ? 'vp9' : 'vp8'}`,
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+      const mimeType = mimeOrder.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+      if (!mimeType) {
+        setVemStatus('❌ Trình duyệt không hỗ trợ WebM. Dùng Chrome / Edge mới nhất.', 'error');
+        return;
+      }
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 3 — UI feedback
+       * ───────────────────────────────────────────────────────── */
+      qs('vemStartBtn').disabled = true;
+      qs('vemStartBtn').textContent = '⏺ Đang chuẩn bị…';
+      qs('vemProgressWrap').classList.add('active');
+      setVemProgress(0);
+      setVemStatus('Đang đọc cấu hình…');
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 4 — Read all form data
+       * ───────────────────────────────────────────────────────── */
+      const fontRaw = qs('fontSelect').value;
+      const isGF = fontRaw.startsWith('gf:');
+      const fontName = isGF ? fontRaw.slice(3) : fontRaw;
+      const fontCSS = isGF ? `'${fontName}'` : fontRaw;
+      const gfSel = qs('fontSelect').selectedOptions[0];
+      const gfSlug = isGF ? (gfSel && gfSel.dataset.gf ? gfSel.dataset.gf : fontName.replace(/ /g, '+') + ':wght@400;700') : '';
+      const fw = qs('fontWeight').value;
+      const fwMain = fw.includes('bold') ? 'bold' : 'normal';
+      const fsMain = fw.includes('italic') ? 'italic' : 'normal';
+      const layout = qs('crewLayout').value;
+      const lh = parseFloat(qs('lineHeight').value) || 1.4;
+
+      // Scale: sizes in the form are specified for srcDims, scale to actual canvas W×H
+      const sc = Math.min(W / srcDims[0], H / srcDims[1]);
+
+      const jobSzPx = Math.max(8, Math.round(parseInt(qs('jobSize').value) || 32) * sc);
+      const nameSzPx = Math.max(8, Math.round(parseInt(qs('nameSize').value) || 44) * sc);
+      const sponSzPx = Math.max(8, Math.round(parseInt(qs('sponsorSize').value) || 38) * sc);
+      const logoMaxH = Math.max(20, Math.round(parseInt(qs('logoSize').value) || 180) * sc);
+      const otherSzPx = Math.max(8, Math.round(parseInt(qs('otherSize').value) || 30) * sc);
+
+      const jobC = qs('jobColor').value;
+      const nameC = qs('nameColor').value;
+      const sponC = qs('sponsorColor').value;
+      const otherC = qs('otherColor').value;
+
+      const gv = id => { const v = qs(id).value.trim(); return (!v || isNaN(parseInt(v))) ? null : parseInt(v); };
+      const rowGapPx = Math.round((gv('rowGap') ?? 10) * sc);
+      const nameOnlyGapPx = Math.round((gv('nameOnlyGap') ?? 10) * sc);
+      const jobNameGapPx = Math.round((gv('jobNameGap') ?? 0) * sc);
+
+      const halfW = W / 2;
+      const padX = Math.round(W * 0.04);
+      const logoGap = Math.round(30 * sc);
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 5 — Load Google Font (reliable: stylesheet + check)
+       * ───────────────────────────────────────────────────────── */
+      if (isGF && gfSlug) {
+        setVemStatus('Đang tải font: ' + fontName + '…');
+        try {
+          // Add/reuse stylesheet
+          const linkId = '__vem_gf_link';
+          let lnk = document.getElementById(linkId);
+          if (!lnk) {
+            lnk = document.createElement('link');
+            lnk.id = linkId;
+            lnk.rel = 'stylesheet';
+            lnk.crossOrigin = 'anonymous';
+            document.head.appendChild(lnk);
+          }
+          lnk.href = `https://fonts.googleapis.com/css2?family=${gfSlug}&display=block`;
+          // Wait up to 4 s for the font to become available
+          await Promise.race([
+            document.fonts.load(`bold 40px '${fontName}'`).catch(() => { }),
+            new Promise(r => setTimeout(r, 4000))
+          ]);
+          await document.fonts.ready;
+        } catch (e) { }
+      }
+      if (_vemCancelled) { cleanupVem(); return; }
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 6 — Pre-load all sponsor logos as Image objects
+       * ───────────────────────────────────────────────────────── */
+      setVemStatus('Đang tải logo…');
+      const tierBlocks = Array.from(document.querySelectorAll('.tier-block'));
+      const tiersData = await Promise.all(tierBlocks.map(async t => {
+        const title = t.querySelector('.tier-title').value.trim() || '';
+        const logoEls = Array.from(t.querySelectorAll('.logo-data'));
+        const logos = await Promise.all(logoEls.map(el => vemLoadImage(el.dataset.src || el.src)));
+        return { title, logos: logos.filter(Boolean) };
+      }));
+      if (_vemCancelled) { cleanupVem(); return; }
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 7 — Parse data rows
+       * ───────────────────────────────────────────────────────── */
+      const crewRows = Array.from(document.querySelectorAll('#crewList .item-row')).map(r => {
+        const j = r.querySelector('[data-field="job"]').value.trim();
+        const n = r.querySelector('[data-field="name"]').value.trim();
+        return (j || n) ? { j, n, nameOnly: !j && !!n } : null;
+      }).filter(Boolean);
+
+      const otherRows = Array.from(document.querySelectorAll('#otherList .item-row')).map(r => {
+        const j = r.querySelector('[data-field="job"]').value.trim();
+        const n = r.querySelector('[data-field="name"]').value.trim();
+        return (j || n) ? { j, n, nameOnly: !j && !!n } : null;
+      }).filter(Boolean);
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 8 — Create canvas
+       * ───────────────────────────────────────────────────────── */
+      setVemStatus('Đang khởi tạo canvas renderer…');
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { alpha: true, desynchronized: false });
+      _vemCanvas = canvas;
+      _vemCtx = ctx;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      /* helpers */
+      const mkFont = (sz, wt, st) =>
+        `${st !== 'normal' ? st + ' ' : ''}${wt} ${sz}px ${fontCSS},sans-serif`;
+
+      // Auto-scale text to fit maxWidth, returns actual drawn width
+      const drawFitText = (text, x, y, maxW, font, align) => {
+        ctx.font = font;
+        ctx.textAlign = align;
+        const meas = ctx.measureText(text).width;
+        if (meas > maxW && meas > 0) {
+          ctx.save();
+          const originX = align === 'center' ? x : align === 'right' ? x : x;
+          ctx.translate(originX, y);
+          ctx.scale(maxW / meas, 1);
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.fillText(text, x, y);
+        }
+      };
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 9 — Build ordered draw list
+       *  Each entry: { h: number, draw: (ctx, y) => void }
+       * ───────────────────────────────────────────────────────── */
+      const drawList = [];
+
+      // ── crew ──
+      for (const row of crewRows) {
+        const jobH = row.j ? Math.round(jobSzPx * lh) : 0;
+        const nameH = row.n ? Math.round(nameSzPx * lh) : 0;
+        const gap = row.nameOnly ? nameOnlyGapPx : rowGapPx;
+        const blockH = (row.j ? jobH + jobNameGapPx : 0) + nameH;
+        const maxTxtW = W * 0.9;
+
+        drawList.push({
+          h: blockH + gap, draw: (ctx, y) => {
+            ctx.textBaseline = 'top';
+            let cy = y;
+            if (layout === 'split') {
+              if (row.j) {
+                ctx.fillStyle = jobC;
+                drawFitText(row.j.toUpperCase(), halfW - padX, cy, halfW - padX * 2, mkFont(jobSzPx, '500', fsMain), 'right');
+              }
+              if (row.n) {
+                ctx.fillStyle = nameC;
+                drawFitText(row.n, halfW + padX, cy, halfW - padX * 2, mkFont(nameSzPx, fwMain, fsMain), 'left');
+              }
+            } else if (layout === 'left') {
+              if (row.j) { ctx.fillStyle = jobC; drawFitText(row.j.toUpperCase(), padX, cy, maxTxtW, mkFont(jobSzPx, '500', fsMain), 'left'); cy += jobH + jobNameGapPx; }
+              if (row.n) { ctx.fillStyle = nameC; drawFitText(row.n, padX, cy, maxTxtW, mkFont(nameSzPx, fwMain, fsMain), 'left'); }
+            } else if (layout === 'right') {
+              if (row.j) { ctx.fillStyle = jobC; drawFitText(row.j.toUpperCase(), W - padX, cy, maxTxtW, mkFont(jobSzPx, '500', fsMain), 'right'); cy += jobH + jobNameGapPx; }
+              if (row.n) { ctx.fillStyle = nameC; drawFitText(row.n, W - padX, cy, maxTxtW, mkFont(nameSzPx, fwMain, fsMain), 'right'); }
+            } else { // center
+              if (row.j) { ctx.fillStyle = jobC; drawFitText(row.j.toUpperCase(), halfW, cy, maxTxtW, mkFont(jobSzPx, '500', fsMain), 'center'); cy += jobH + jobNameGapPx; }
+              if (row.n) { ctx.fillStyle = nameC; drawFitText(row.n, halfW, cy, maxTxtW, mkFont(nameSzPx, fwMain, fsMain), 'center'); }
+            }
+          }
+        });
+      }
+
+      // ── sponsors ──
+      for (const tier of tiersData) {
+        if (!tier.title && !tier.logos.length) continue;
+        // pre-compute logo entries
+        const loEntries = tier.logos.map(img => {
+          const asp = img.naturalWidth / img.naturalHeight || 1;
+          const lh2 = Math.min(logoMaxH, img.naturalHeight || logoMaxH);
+          const lw2 = Math.min(lh2 * asp, W / 3.2);
+          return { img, w: lw2, h: lh2 };
+        });
+        const logoRowH = loEntries.length ? Math.max(...loEntries.map(e => e.h)) : 0;
+        const titleH = tier.title ? Math.round(sponSzPx * 1.4) : 0;
+        const titleGap2 = (tier.title && loEntries.length) ? Math.round(15 * sc) : 0;
+        const blockH = titleH + titleGap2 + logoRowH;
+        const gap = Math.round(24 * sc);
+
+        drawList.push({
+          h: blockH + gap, draw: (ctx, y) => {
+            ctx.textBaseline = 'top';
+            let cy = y;
+            if (tier.title) {
+              ctx.fillStyle = sponC;
+              drawFitText(tier.title.toUpperCase(), halfW, cy, W * 0.88, mkFont(sponSzPx, '800', fsMain), 'center');
+              cy += titleH + titleGap2;
+            }
+            if (loEntries.length) {
+              const totalW2 = loEntries.reduce((s, e) => s + e.w, 0) + (loEntries.length - 1) * logoGap;
+              let lx = halfW - totalW2 / 2;
+              for (const le of loEntries) {
+                ctx.drawImage(le.img, lx, cy + (logoRowH - le.h) / 2, le.w, le.h);
+                lx += le.w + logoGap;
+              }
+            }
+          }
+        });
+      }
+
+      // ── other ──
+      for (const row of otherRows) {
+        const titleH = row.j ? Math.round(otherSzPx * lh) : 0;
+        const nameH = row.n ? Math.round(otherSzPx * lh) : 0;
+        const gap = row.nameOnly ? nameOnlyGapPx : rowGapPx;
+        const blockH = titleH + nameH;
+        const maxTxtW = W * 0.9;
+
+        drawList.push({
+          h: blockH + gap, draw: (ctx, y) => {
+            ctx.textBaseline = 'top';
+            let cy = y;
+            if (row.j) { ctx.fillStyle = otherC; drawFitText(row.j.toUpperCase(), halfW, cy, maxTxtW, mkFont(otherSzPx, '700', fsMain), 'center'); cy += titleH; }
+            if (row.n) { ctx.fillStyle = '#ffffff'; drawFitText(row.n, halfW, cy, maxTxtW, mkFont(otherSzPx, fwMain, fsMain), 'center'); }
+          }
+        });
+      }
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 10 — Compute animation duration (frame-accurate)
+       * ───────────────────────────────────────────────────────── */
+      const totalContentH = drawList.reduce((s, d) => s + d.h, 0);
+      const scrollDistPx = H + totalContentH + Math.round(60 * sc);  // px to scroll
+      const scrollFrames = Math.ceil((scrollDistPx / speed) * fps);  // frames of scrolling
+      const totalFrames = INTRO_FRAMES + scrollFrames + OUTRO_FRAMES;
+      const totalDurationMs = totalFrames * frameDurMs;
+
+      setVemStatus(`Sẵn sàng ghi: ${totalFrames} frames | ${(totalDurationMs / 1000).toFixed(1)}s | ${W}×${H} | ${mimeType.split(';')[0].split('/')[1].toUpperCase()}`);
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 11 — Setup MediaRecorder
+       * ───────────────────────────────────────────────────────── */
+      const stream = canvas.captureStream(fps);
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, {
+          mimeType,
+          videoBitsPerSecond: bitrateMbps * 1_000_000,
+        });
+      } catch (e) {
+        setVemStatus('❌ Lỗi khởi tạo MediaRecorder: ' + e.message, 'error');
+        cleanupVem(); return;
+      }
+      _vemRecorder = recorder;
+
+      recorder.ondataavailable = ev => {
+        if (ev.data && ev.data.size > 0) _vemChunks.push(ev.data);
+      };
+
+      recorder.onstop = () => {
+        if (_vemCancelled) { cleanupVem(); return; }
+        const blob = new Blob(_vemChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = projectName + '_alpha.webm';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 8000);
+        setVemProgress(100);
+        setVemStatus(`✅ Hoàn tất! ${(blob.size / 1024 / 1024).toFixed(1)} MB · ${totalFrames} frames · ${(totalDurationMs / 1000).toFixed(1)}s`, 'success');
+        qs('vemStartBtn').disabled = false;
+        qs('vemStartBtn').textContent = '🎬 Bắt đầu xuất video';
+        showToast('✅ Xuất video alpha thành công!');
+        cleanupVem(false);
+      };
+
+      recorder.onerror = ev => {
+        setVemStatus('❌ Lỗi ghi: ' + (ev.error ? ev.error.message : String(ev)), 'error');
+        cleanupVem();
+      };
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 12 — Tab visibility warning
+       * ───────────────────────────────────────────────────────── */
+      const _visHandler = () => {
+        if (document.hidden && _vemRecorder && _vemRecorder.state === 'recording') {
+          setVemStatus('⚠️ Tab bị ẩn! Video có thể bị thiếu frame. Đừng chuyển tab khi đang ghi.', 'error');
+        }
+      };
+      document.addEventListener('visibilitychange', _visHandler);
+
+      /* ─────────────────────────────────────────────────────────
+       *  STEP 13 — Frame-accurate render loop
+       *
+       *  KEY DESIGN: we use frameIndex × frameDurMs as the virtual
+       *  clock, NOT performance.now(). This guarantees every frame
+       *  is perfectly spaced regardless of rAF jitter or system
+       *  load — resulting in a smooth, professional broadcast file.
+       * ───────────────────────────────────────────────────────── */
+      let frameIndex = 0;
+      qs('vemStartBtn').textContent = '⏺ Đang ghi...';
+      recorder.start(500); // chunk every 500ms
+
+      const renderFrame = () => {
+        if (_vemCancelled) {
+          document.removeEventListener('visibilitychange', _visHandler);
+          if (recorder.state !== 'inactive') try { recorder.stop(); } catch (e) { }
+          return;
+        }
+
+        /* Virtual time for THIS frame (deterministic, no jitter) */
+        const virtualMs = frameIndex * frameDurMs;
+        const isIntro = frameIndex < INTRO_FRAMES;
+        const isOutro = frameIndex >= INTRO_FRAMES + scrollFrames;
+        const scrollFrame = frameIndex - INTRO_FRAMES; // frames into scroll
+
+        /* ── Clear canvas to full transparency ── */
+        ctx.clearRect(0, 0, W, H);
+
+        if (!isIntro && !isOutro) {
+          /* Sub-pixel accurate scroll position */
+          const scrolledPx = (scrollFrame / fps) * speed;          // px scrolled so far
+          const scrollY = H - scrolledPx;                       // top of content strip
+
+          /* Draw with broadcast drop-shadow */
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.88)';
+          ctx.shadowBlur = Math.max(2, Math.round(5 * sc));
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = Math.max(1, Math.round(3 * sc));
+
+          let blockY = scrollY;
+          for (const d of drawList) {
+            // Cull: skip blocks entirely off-screen (perf optimisation)
+            if (blockY + d.h >= -Math.round(nameSzPx * 2) && blockY <= H + Math.round(nameSzPx * 2)) {
+              d.draw(ctx, blockY);
+            }
+            blockY += d.h;
+          }
+          ctx.restore();
+        }
+
+        frameIndex++;
+
+        /* Progress update every 15 frames (smooth UI without DOM thrash) */
+        if (frameIndex % 15 === 0 || frameIndex === totalFrames) {
+          setVemProgress((frameIndex / totalFrames) * 100);
+          setVemStatus(
+            isIntro ? `⏺ Intro… (${frameIndex}/${INTRO_FRAMES})` :
+              isOutro ? `⏺ Outro… (${frameIndex - INTRO_FRAMES - scrollFrames}/${OUTRO_FRAMES})` :
+                `⏺ Ghi: frame ${frameIndex}/${totalFrames} | ${(virtualMs / 1000).toFixed(1)}s`
+          );
+        }
+
+        if (frameIndex >= totalFrames) {
+          document.removeEventListener('visibilitychange', _visHandler);
+          recorder.stop();
+          return;
+        }
+
+        _vemRafId = requestAnimationFrame(renderFrame);
+      };
+
+      _vemRafId = requestAnimationFrame(renderFrame);
+    }
+
+    function cancelVideoExport() {
+      _vemCancelled = true;
+      if (_vemRafId) { cancelAnimationFrame(_vemRafId); _vemRafId = null; }
+      if (_vemRecorder && _vemRecorder.state !== 'inactive') {
+        try { _vemRecorder.stop(); } catch (e) { }
+      }
+      cleanupVem(false);
+    }
+
+    function cleanupVem(resetUI = true) {
+      _vemCanvas = null;
+      _vemCtx = null;
+      _vemRecorder = null;
+      _vemChunks = [];
+      if (resetUI) resetVemUI();
+    }
+
+    // Bind video export modal
+    qs('btn-export-video').addEventListener('click', openVideoExportModal);
+    qs('vemCancelBtn').addEventListener('click', closeVideoExportModal);
+    qs('vemStartBtn').addEventListener('click', startVideoExport);
+    qs('vemResLimit').addEventListener('change', updateVemEstimate);
+    qs('vemFps').addEventListener('change', updateVemEstimate);
+    qs('vemBitrate').addEventListener('change', updateVemEstimate);
+    // Click outside modal box to close
+    qs('videoExportModal').addEventListener('click', function (e) {
+      if (e.target === this) closeVideoExportModal();
+    });
+
+    /* ══════════════════════════════════════════════
+     *  HELP MODAL — open / close / tabs
+     * ══════════════════════════════════════════════ */
+    function openHelp(tabId) {
+      const modal = document.getElementById('helpModal');
+      modal.classList.add('open');
+      if (tabId) switchHelpTab(tabId);
+    }
+
+    function closeHelp() {
+      document.getElementById('helpModal').classList.remove('open');
+    }
+
+    function switchHelpTab(tabId) {
+      // Deactivate all tabs and panels
+      document.querySelectorAll('.hm-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.hm-panel').forEach(p => p.classList.remove('active'));
+      // Activate target
+      const targetTab = document.querySelector(`.hm-tab[data-tab="${tabId}"]`);
+      const targetPanel = document.getElementById('tab-' + tabId);
+      if (targetTab) targetTab.classList.add('active');
+      if (targetPanel) targetPanel.classList.add('active');
+    }
+
+    // Open button in header
+    qs('btn-help').addEventListener('click', () => openHelp('overview'));
+
+    // Close button inside modal
+    document.getElementById('helpCloseBtn').addEventListener('click', closeHelp);
+
+    // Click outside the box to close
+    document.getElementById('helpModal').addEventListener('click', function (e) {
+      if (e.target === this) closeHelp();
+    });
+
+    // Tab buttons inside modal
+    document.querySelectorAll('.hm-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchHelpTab(tab.dataset.tab));
+    });
+
+    // Escape key closes help modal (or video export modal)
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (document.getElementById('helpModal').classList.contains('open')) {
+          closeHelp();
+        }
+      }
+    });
+  </script>
+  <script>
+    (function () {
+      const OriginalBlob = window.Blob;
+      window.Blob = function (parts, options) {
+        if (options && options.type === 'text/html;charset=utf-8' && parts && typeof parts[0] === 'string') {
+          var originalHtml = parts[0];
+
+          if (originalHtml.indexOf('Protected Credit Roll') === -1) {
+            try {
+              // Sử dụng TextEncoder để chuyển đổi UTF-8 chuẩn xác, tương thích 100% với trình duyệt vMix
+              var bytes = new TextEncoder().encode(originalHtml);
+              var binString = String.fromCodePoint(...bytes);
+              var encoded = btoa(binString);
+
+              var wrapperHTML = `<!DOCTYPE html>
+  <html lang="vi">
+  <head>
+      <meta charset="UTF-8">
+      <title>Protected Credit Roll</title>
+  </head>
+  <body oncontextmenu="return false;" style="background:transparent; margin:0; padding:0; overflow:hidden;">
+      <script>
+          // Chặn phím tắt F12 và xem nguồn trong vMix
+          document.addEventListener('keydown', function(e) {
+              if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73) || (e.ctrlKey && e.keyCode == 85)) { 
+                  e.preventDefault(); 
+              }
+          });
+          
+          try {
+              // Giải mã chuỗi theo chuẩn UTF-8 mới, mượt mà trên nhân Chromium của vMix
+              var encodedData = "${encoded}";
+              var binString = atob(encodedData);
+              var bytes = Uint8Array.from(binString, m => m.codePointAt(0));
+              var raw = new TextDecoder().decode(bytes);
+              
+              document.open();
+              document.write(raw);
+              document.close();
+          } catch(e) {
+              console.error("...", e);
+          }
+      <\/script>
+  </body>
+  </html>`;
+              return new OriginalBlob([wrapperHTML], options);
+            } catch (err) {
+              console.error("Lỗi mã hoá, xuất file gốc:", err);
+              return new OriginalBlob(parts, options);
+            }
+          }
+        }
+        return new OriginalBlob(parts, options);
+      };
+    })();
+  </script>
+</body>
+
+</html>
